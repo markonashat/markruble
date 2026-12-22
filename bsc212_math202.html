@@ -1,0 +1,3467 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منصة الإحصاء والاحتمالات التفاعلية | BSC212 - MATH202</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Cairo", "sans-serif"],
+              en: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Cairo", sans-serif;
+        transition:
+          background-color 0.25s ease,
+          color 0.25s ease;
+      }
+      .en-text {
+        font-family: "Inter", sans-serif;
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      /* Crisp LTR Math Typography */
+      .math-box {
+        direction: ltr;
+        unicode-bidi: isolate;
+        font-family: "JetBrains Mono", "Inter", monospace;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        padding: 0.6rem 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        font-weight: 600;
+      }
+      .math-inline {
+        direction: ltr;
+        unicode-bidi: isolate;
+        font-family: "JetBrains Mono", monospace;
+        display: inline-block;
+        padding: 0.05rem 0.38rem;
+        border-radius: 0.35rem;
+        font-size: 0.88em;
+        font-weight: 600;
+      }
+      .frac {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        vertical-align: middle;
+        margin: 0 0.2rem;
+        line-height: 1.2;
+      }
+      .frac .num {
+        border-bottom: 1.8px solid currentColor;
+        padding: 0 0.3rem 0.12rem 0.3rem;
+        text-align: center;
+      }
+      .frac .den {
+        padding: 0.12rem 0.3rem 0 0.3rem;
+        text-align: center;
+      }
+      .sqrt-wrap {
+        display: inline-flex;
+        align-items: stretch;
+      }
+      .sqrt-rad {
+        font-size: 1.2em;
+        line-height: 1;
+        margin-right: 1px;
+      }
+      .sqrt-content {
+        border-top: 1.8px solid currentColor;
+        padding: 0.05rem 0.25rem 0 0.2rem;
+      }
+
+      @keyframes fadeSlide {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .tab-panel {
+        display: none;
+        animation: fadeSlide 0.28s ease forwards;
+      }
+      .tab-panel.active {
+        display: block;
+      }
+
+      input[type="range"] {
+        accent-color: #06b6d4;
+        cursor: pointer;
+      }
+      .canvas-container {
+        position: relative;
+        width: 100%;
+        border-radius: 0.85rem;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-800 dark:bg-[#0f172a] dark:text-slate-100 min-h-screen flex flex-col"
+  >
+    <!-- TOP NAVBAR -->
+    <header
+      class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-md"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-emerald-400 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-cyan-500/20"
+          >
+            ∑
+          </div>
+          <div>
+            <h1
+              class="text-sm sm:text-base font-black tracking-tight leading-tight"
+            >
+              منصة الإحصاء والاحتمالات التفاعلية
+            </h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 en-text">
+              BSC212 / MATH202 • Bilingual Exam Prep
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Mastery Progress -->
+          <div
+            class="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700"
+          >
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300"
+              >تقدمك:</span
+            >
+            <div
+              class="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"
+            >
+              <div
+                id="progressBar"
+                class="h-full bg-gradient-to-l from-cyan-400 to-indigo-500 transition-all duration-500"
+                style="width: 14%"
+              ></div>
+            </div>
+            <span
+              id="progressText"
+              class="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400"
+              >1/7</span
+            >
+          </div>
+
+          <!-- Quick Formula Sheet Button -->
+          <button
+            type="button"
+            onclick="toggleFormulaModal(true)"
+            class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 hover:text-white text-amber-600 dark:text-amber-300 border border-amber-500/30 text-xs font-extrabold transition flex items-center gap-1.5"
+          >
+            <span>📋</span><span class="hidden sm:inline">ورقة القوانين</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button
+            id="themeToggle"
+            type="button"
+            aria-label="تبديل المظهر"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition text-sm"
+          >
+            <span id="themeIcon">☀️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Horizontal Nav -->
+      <nav
+        id="mobileNav"
+        class="lg:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 overflow-x-auto no-scrollbar flex items-center gap-2"
+      ></nav>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div
+      class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col lg:flex-row gap-6"
+    >
+      <!-- Desktop Sidebar -->
+      <aside
+        class="hidden lg:flex flex-col w-72 shrink-0 gap-3 sticky top-20 self-start"
+      >
+        <div
+          class="p-4 rounded-2xl bg-white dark:bg-[#1e293b]/85 border border-slate-200 dark:border-slate-800 shadow-sm"
+        >
+          <div class="text-xs font-extrabold text-slate-400 mb-3 px-2">
+            خريطة المنهج (7 أقسام)
+          </div>
+          <div id="desktopNav" class="flex flex-col gap-1.5"></div>
+        </div>
+        <div
+          class="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-cyan-500/10 to-emerald-500/10 border border-cyan-500/20 text-xs leading-relaxed"
+        >
+          <div class="font-extrabold text-indigo-600 dark:text-cyan-400 mb-1">
+            🎯 جاهز للامتحان بالإنجليزي
+          </div>
+          <p class="text-slate-600 dark:text-slate-300">
+            الشرح بالعربي البسيط عشان تفهم بسرعة، وكل القوانين والإثباتات وبنك
+            الـ 30 سؤال بالإنجليزي زي ورقة الامتحان بالظبط.
+          </p>
+        </div>
+      </aside>
+
+      <!-- CONTENT PANELS -->
+      <main class="flex-1 min-w-0">
+        <!-- =================================================================== -->
+        <!-- MODULE 1: DESCRIPTIVE STATISTICS                                    -->
+        <!-- =================================================================== -->
+        <section id="tab-1" class="tab-panel active space-y-6">
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-l from-indigo-600 to-cyan-600 text-white shadow-lg"
+          >
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2 en-text"
+              >Module 1 • Descriptive Statistics</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-black">
+              الإحصاء الوصفي (Descriptive Statistics)
+            </h2>
+            <p class="text-indigo-100 text-sm mt-1">
+              المصطلحات الأساسية، الجداول التكرارية، مقاييس النزعة المركزية،
+              ومقاييس التشتت.
+            </p>
+          </div>
+
+          <!-- Bilingual Concept Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div
+              class="p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2"
+            >
+              <div class="text-xs font-extrabold text-indigo-500 en-text">
+                Population vs. Parameter (P–P)
+              </div>
+              <p
+                class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+              >
+                <strong>Population</strong> هو المجتمع الكامل، والرقم اللي
+                بيوصفه اسمه
+                <strong class="en-text text-indigo-400">Parameter</strong> (زي
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >μ, σ²</span
+                >).
+              </p>
+            </div>
+            <div
+              class="p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2"
+            >
+              <div class="text-xs font-extrabold text-cyan-500 en-text">
+                Sample vs. Statistic (S–S)
+              </div>
+              <p
+                class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+              >
+                <strong>Sample</strong> هي العينة (جزء من المجتمع)، والرقم
+                المحسوب منها اسمه
+                <strong class="en-text text-cyan-400">Statistic</strong> (زي
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >x̄, s²</span
+                >).
+              </p>
+            </div>
+            <div
+              class="p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2"
+            >
+              <div class="text-xs font-extrabold text-emerald-500 en-text">
+                Discrete vs. Continuous
+              </div>
+              <p
+                class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+              >
+                <strong>Discrete</strong> أرقام بتتعد (Countable). أما
+                <strong>Continuous</strong> فيأخذ أي قيمة في مدى (Height,
+                Weight, Time). والـ <strong>Qualitative</strong> صفات.
+              </p>
+            </div>
+            <div
+              class="p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2"
+            >
+              <div class="text-xs font-extrabold text-amber-500 en-text">
+                Levels of Measurement
+              </div>
+              <p
+                class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+              >
+                <strong>Nominal</strong> (بدون ترتيب) ←
+                <strong>Ordinal</strong> (بترتيب) ←
+                <strong>Interval</strong> (بدون صفر حقيقي) ←
+                <strong>Ratio</strong> (بصفر حقيقي).
+              </p>
+            </div>
+          </div>
+
+          <!-- Formulas Grid -->
+          <div
+            class="p-6 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-4"
+          >
+            <h3 class="text-lg font-extrabold">
+              القوانين الأساسية (Core Formulas)
+            </h3>
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-center"
+            >
+              <div
+                class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700"
+              >
+                <div class="text-xs font-bold text-slate-500 mb-1.5 en-text">
+                  Combined Mean
+                </div>
+                <div
+                  class="math-box bg-white dark:bg-slate-800 text-xs text-cyan-600 dark:text-cyan-300"
+                >
+                  x̄ =
+                  <span class="frac"
+                    ><span class="num">n₁x̄₁ + n₂x̄₂</span
+                    ><span class="den">n₁ + n₂</span></span
+                  >
+                </div>
+              </div>
+              <div
+                class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700"
+              >
+                <div class="text-xs font-bold text-slate-500 mb-1.5 en-text">
+                  Grouped Mean
+                </div>
+                <div
+                  class="math-box bg-white dark:bg-slate-800 text-xs text-indigo-600 dark:text-indigo-300"
+                >
+                  x̄ =
+                  <span class="frac"
+                    ><span class="num">∑ f<sub>i</sub>x<sub>i</sub></span
+                    ><span class="den">∑ f<sub>i</sub></span></span
+                  >
+                </div>
+              </div>
+              <div
+                class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700"
+              >
+                <div class="text-xs font-bold text-slate-500 mb-1.5 en-text">
+                  Grouped Median
+                </div>
+                <div
+                  class="math-box bg-white dark:bg-slate-800 text-xs text-emerald-600 dark:text-emerald-300"
+                >
+                  L +
+                  <span class="frac"
+                    ><span class="num">(N/2) − C</span
+                    ><span class="den">f</span></span
+                  >
+                  × i
+                </div>
+              </div>
+              <div
+                class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700"
+              >
+                <div class="text-xs font-bold text-slate-500 mb-1.5 en-text">
+                  Grouped Mode
+                </div>
+                <div
+                  class="math-box bg-white dark:bg-slate-800 text-xs text-amber-600 dark:text-amber-300"
+                >
+                  L +
+                  <span class="frac"
+                    ><span class="num">Δ₁</span
+                    ><span class="den">Δ₁ + Δ₂</span></span
+                  >
+                  × i
+                </div>
+              </div>
+              <div
+                class="p-3.5 rounded-xl bg-rose-500/10 border-2 border-rose-500/40"
+              >
+                <div class="text-xs font-extrabold text-rose-500 mb-1 en-text">
+                  Mean Deviation (MD) ⚠️
+                </div>
+                <div
+                  class="math-box bg-white dark:bg-slate-800 text-xs text-rose-500"
+                >
+                  MD =
+                  <span class="frac"
+                    ><span class="num">∑ |x<sub>i</sub> − x̄|</span
+                    ><span class="den">n</span></span
+                  >
+                </div>
+                <div class="text-[11px] font-bold text-rose-500 mt-1">
+                  تنبيه امتحان: المقام n وليس n−1!
+                </div>
+              </div>
+              <div
+                class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700"
+              >
+                <div class="text-xs font-bold text-slate-500 mb-1.5 en-text">
+                  Variance, SD &amp; C.V.
+                </div>
+                <div
+                  class="math-box bg-white dark:bg-slate-800 text-[11px] flex-col gap-0.5"
+                >
+                  <div>Pop σ²: ÷ n &nbsp;|&nbsp; Sample s²: ÷ (n−1)</div>
+                  <div class="text-emerald-500">
+                    SD = √Var &nbsp;|&nbsp; CV = (SD/x̄)×100%
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB 1: GROUPED DATA & HISTOGRAM -->
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white border border-cyan-500/30 shadow-xl space-y-5"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span
+                  class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold"
+                  >مختبر تفاعلي 1</span
+                >
+                <h3 class="text-lg sm:text-xl font-black mt-1">
+                  مختبر الجداول المجمّعة والمدرج التكراري (Grouped Data Lab)
+                </h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onclick="loadGroupedPreset('exam')"
+                  class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-bold transition"
+                >
+                  جدول الامتحان (5–65)
+                </button>
+                <button
+                  type="button"
+                  onclick="loadGroupedPreset('quiz1b')"
+                  class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-bold transition"
+                >
+                  كويز 1 نموذج B (63–99)
+                </button>
+              </div>
+            </div>
+
+            <!-- Editable Frequency Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-center border-collapse">
+                <thead>
+                  <tr class="bg-slate-950/70 text-cyan-300 en-text">
+                    <th class="p-2 rounded-tr-lg">Class</th>
+                    <th class="p-2">Midpoint (x<sub>i</sub>)</th>
+                    <th class="p-2">Frequency (f<sub>i</sub>) ✏️</th>
+                    <th class="p-2">f<sub>i</sub>·x<sub>i</sub></th>
+                    <th class="p-2 rounded-tl-lg">Cumulative (CF)</th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="groupedTableBody"
+                  class="divide-y divide-slate-700/70 font-mono"
+                ></tbody>
+              </table>
+            </div>
+
+            <!-- Live Stats Cards -->
+            <div
+              id="groupedStatsGrid"
+              class="grid grid-cols-2 sm:grid-cols-4 gap-3"
+            ></div>
+
+            <!-- Step-by-step Median Box -->
+            <div
+              id="groupedMedianSteps"
+              class="p-3.5 rounded-xl bg-slate-950/70 border border-emerald-500/30 text-xs font-mono text-emerald-300"
+              dir="ltr"
+            ></div>
+
+            <!-- Histogram Canvas -->
+            <div
+              class="canvas-container bg-slate-950/70 border border-slate-700 h-60 p-2"
+            >
+              <canvas id="groupedHistCanvas"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 2: CORRELATION & REGRESSION                                  -->
+        <!-- =================================================================== -->
+        <section id="tab-2" class="tab-panel space-y-6">
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-l from-amber-500 to-orange-600 text-white shadow-lg"
+          >
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2 en-text"
+              >Module 2 • Correlation &amp; Linear Regression</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-black">
+              الارتباط والانحدار الخطي
+            </h2>
+            <p class="text-amber-100 text-sm mt-1">
+              معامل ارتباط بيرسون، معامل سبيرمان للرتب، ومعادلة خط الانحدار بأقل
+              مربعات.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div
+              class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2.5"
+            >
+              <div class="font-extrabold text-indigo-500 en-text">
+                1. Pearson's Correlation (r)
+              </div>
+              <div
+                class="math-box bg-slate-50 dark:bg-slate-900 text-[11px] w-full"
+              >
+                r =
+                <span class="frac"
+                  ><span class="num">n∑XY − (∑X)(∑Y)</span
+                  ><span class="den">√[n∑X²−(∑X)²]·√[n∑Y²−(∑Y)²]</span></span
+                >
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300">
+                قوة الارتباط تتحدد بالقيمة المطلقة
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >|r|</span
+                >؛ فـ
+                <strong class="en-text text-rose-500">r = −0.80</strong> أقوى
+                بكثير من
+                <strong class="en-text text-slate-400">r = +0.05</strong>!
+              </p>
+            </div>
+
+            <div
+              class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2.5"
+            >
+              <div class="font-extrabold text-cyan-500 en-text">
+                2. Spearman's Rank (ρ)
+              </div>
+              <div
+                class="math-box bg-slate-50 dark:bg-slate-900 text-xs w-full"
+              >
+                ρ = 1 −
+                <span class="frac"
+                  ><span class="num">6 ∑ d²</span
+                  ><span class="den">n(n² − 1)</span></span
+                >
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300">
+                نرتب قيم X و Y بنفس الاتجاه، نحسب فرق الرتب
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >d = R_x − R_y</span
+                >، نربّعه ونجمعه.
+              </p>
+            </div>
+
+            <div
+              class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2.5"
+            >
+              <div class="font-extrabold text-amber-500 en-text">
+                3. Least Squares Regression
+              </div>
+              <div
+                class="math-box bg-slate-50 dark:bg-slate-900 text-[11px] w-full flex-col gap-1"
+              >
+                <div>Ŷ = a + bX</div>
+                <div>
+                  b =
+                  <span class="frac"
+                    ><span class="num">n∑XY − ∑X∑Y</span
+                    ><span class="den">n∑X² − (∑X)²</span></span
+                  >
+                  &nbsp;|&nbsp; a =
+                  <span class="frac"
+                    ><span class="num">∑Y − b∑X</span
+                    ><span class="den">n</span></span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB 2: SCATTER & REGRESSION -->
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white border border-amber-500/30 shadow-xl space-y-5"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span
+                  class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold"
+                  >مختبر تفاعلي 2</span
+                >
+                <h3 class="text-lg sm:text-xl font-black mt-1">
+                  مختبر الانتشار والانحدار الخطي (اضغط على الرسم لإضافة نقاط)
+                </h3>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onclick="loadScatterPreset('examReg')"
+                  class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold transition"
+                >
+                  مسألة الامتحان (Regression)
+                </button>
+                <button
+                  type="button"
+                  onclick="loadScatterPreset('examSpearman')"
+                  class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-xs font-bold transition"
+                >
+                  مسألة الامتحان (Spearman)
+                </button>
+                <button
+                  type="button"
+                  onclick="clearScatter()"
+                  class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-rose-600 text-xs font-bold transition"
+                >
+                  مسح 🗑️
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="canvas-container bg-slate-950/70 border border-slate-700 h-64 sm:h-72 cursor-crosshair"
+            >
+              <canvas id="scatterCanvas"></canvas>
+            </div>
+
+            <!-- Sums Row -->
+            <div
+              id="scSumsBar"
+              class="flex flex-wrap justify-center gap-2 text-xs font-mono"
+              dir="ltr"
+            ></div>
+
+            <!-- Results Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div
+                class="p-3 rounded-xl bg-slate-950/70 border border-slate-700"
+              >
+                <div class="text-[11px] text-slate-400 en-text">
+                  Pearson (r)
+                </div>
+                <div
+                  id="scPearson"
+                  class="text-xl font-mono font-black text-cyan-300 mt-1"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                class="p-3 rounded-xl bg-slate-950/70 border border-slate-700"
+              >
+                <div class="text-[11px] text-slate-400 en-text">
+                  Spearman (ρ)
+                </div>
+                <div
+                  id="scSpearman"
+                  class="text-xl font-mono font-black text-indigo-300 mt-1"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                class="p-3 rounded-xl bg-slate-950/70 border border-slate-700 col-span-2"
+              >
+                <div class="text-[11px] text-slate-400 en-text">
+                  Regression Equation (Ŷ = a + bX)
+                </div>
+                <div
+                  id="scEq"
+                  class="text-base font-mono font-black text-amber-300 mt-1"
+                  dir="ltr"
+                >
+                  —
+                </div>
+              </div>
+            </div>
+
+            <!-- Predictor -->
+            <div
+              class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-2 text-sm font-bold en-text">
+                <span>Predict Y for X =</span>
+                <input
+                  id="predictX"
+                  type="number"
+                  step="0.5"
+                  value="20"
+                  oninput="updatePrediction()"
+                  class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-amber-400/50 text-center font-mono text-amber-300"
+                />
+              </div>
+              <div class="text-sm font-bold en-text">
+                Predicted Ŷ =
+                <span
+                  id="predictY"
+                  class="text-xl font-mono font-black text-amber-300 ml-1"
+                  >—</span
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 3: COUNTING, PROBABILITY & BAYES                             -->
+        <!-- =================================================================== -->
+        <section id="tab-3" class="tab-panel space-y-6">
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-l from-violet-600 to-indigo-600 text-white shadow-lg"
+          >
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2 en-text"
+              >Module 3 • Counting, Probability &amp; Bayes' Theorem</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-black">
+              العدّ والاحتمالات ونظرية بايز
+            </h2>
+            <p class="text-violet-100 text-sm mt-1">
+              مبدأ العد، التباديل والتوافيق، الاستقلال والتنافي، الدوائر
+              المتوازية، وشجرة بايز.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div
+              class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2.5 text-xs sm:text-sm"
+            >
+              <div class="font-extrabold text-indigo-500 en-text">
+                Counting Rules (قواعد العد)
+              </div>
+              <p>
+                • <strong>Multiplication Principle:</strong> مبدأ الضرب
+                <span class="math-inline bg-rose-500/15 text-rose-500"
+                  >m × n</span
+                >
+                (وليس m + n!).
+              </p>
+              <p>
+                • <strong>Permutation (Order matters):</strong>
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >ⁿPᵣ = n! / (n−r)!</span
+                >
+                | <strong>Circular:</strong>
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >(n−1)!</span
+                >
+              </p>
+              <p>
+                • <strong>Combination (Order doesn't matter):</strong>
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >ⁿCᵣ = n! / [r!(n−r)!]</span
+                >
+                | <strong>With Rep:</strong>
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >ⁿHᵣ = ⁿ⁺ʳ⁻¹Cᵣ</span
+                >
+              </p>
+            </div>
+            <div
+              class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2.5 text-xs sm:text-sm"
+            >
+              <div class="font-extrabold text-violet-500 en-text">
+                Probability &amp; Independence
+              </div>
+              <p>
+                • <strong>Conditional:</strong>
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >P(A|B) = P(A∩B) / P(B)</span
+                >
+                | <strong>Union:</strong>
+                <span class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >P(A)+P(B)−P(A∩B)</span
+                >
+              </p>
+              <p>
+                • <strong>Exam Trap ⚠️:</strong> الأحداث المتنافية (<span
+                  class="math-inline bg-slate-100 dark:bg-slate-800"
+                  >P(A∩B)=0</span
+                >) باحتمالات موجبة
+                <strong>لا يمكن أن تكون مستقلة أبداً</strong>.
+              </p>
+              <p>
+                • <strong>Parallel Circuit (0.95 each):</strong>
+                <span class="math-inline bg-emerald-500/15 text-emerald-500"
+                  >1 − (0.05)(0.05) = 0.9975</span
+                >
+              </p>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB 3: COUNTING & BAYES TREE -->
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white border border-violet-500/30 shadow-xl space-y-5"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span
+                  class="px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-xs font-bold"
+                  >مختبر تفاعلي 3</span
+                >
+                <h3 class="text-lg sm:text-xl font-black mt-1">
+                  حاسبة التباديل والكلمات + شجرة بايز للماكينات
+                </h3>
+              </div>
+              <div
+                class="flex gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-700"
+              >
+                <button
+                  type="button"
+                  id="m3SubA"
+                  onclick="switchM3Sub('count')"
+                  class="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold"
+                >
+                  Counting &amp; Words
+                </button>
+                <button
+                  type="button"
+                  id="m3SubB"
+                  onclick="switchM3Sub('bayes')"
+                  class="px-3 py-1.5 rounded-lg text-slate-300 text-xs font-bold"
+                >
+                  Bayes 3-Machine Tree
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub-tab A: Counting -->
+            <div
+              id="m3PanelCount"
+              class="grid grid-cols-1 lg:grid-cols-2 gap-5"
+            >
+              <div
+                class="p-4 rounded-xl bg-slate-950/60 border border-slate-700 space-y-4"
+              >
+                <div class="flex justify-between text-sm font-bold en-text">
+                  <span
+                    >n =
+                    <span id="pcNVal" class="text-cyan-400 font-mono"
+                      >8</span
+                    ></span
+                  >
+                  <span
+                    >r =
+                    <span id="pcRVal" class="text-violet-400 font-mono"
+                      >3</span
+                    ></span
+                  >
+                </div>
+                <input
+                  id="pcNSlider"
+                  type="range"
+                  min="1"
+                  max="12"
+                  value="8"
+                  class="w-full"
+                  oninput="updatePC()"
+                />
+                <input
+                  id="pcRSlider"
+                  type="range"
+                  min="0"
+                  max="12"
+                  value="3"
+                  class="w-full"
+                  oninput="updatePC()"
+                />
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div
+                    class="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30"
+                  >
+                    <div class="text-[11px] text-indigo-300 font-mono">ⁿPᵣ</div>
+                    <div id="pcPRes" class="text-lg font-mono font-black">
+                      336
+                    </div>
+                  </div>
+                  <div
+                    class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30"
+                  >
+                    <div class="text-[11px] text-emerald-300 font-mono">
+                      ⁿCᵣ
+                    </div>
+                    <div id="pcCRes" class="text-lg font-mono font-black">
+                      56
+                    </div>
+                  </div>
+                  <div
+                    class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30"
+                  >
+                    <div class="text-[11px] text-amber-300 font-mono">ⁿHᵣ</div>
+                    <div id="pcHRes" class="text-lg font-mono font-black">
+                      120
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="p-4 rounded-xl bg-slate-950/60 border border-slate-700 space-y-3"
+              >
+                <div class="text-xs font-bold text-cyan-300 en-text">
+                  Word Anagram Permutations (n! / p!q!r!...)
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <input
+                    id="wordInput"
+                    type="text"
+                    dir="ltr"
+                    value="STATISTICS"
+                    maxlength="14"
+                    oninput="updateWordPerm()"
+                    class="flex-1 min-w-[140px] px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 font-mono uppercase text-sm text-white"
+                  />
+                  <button
+                    type="button"
+                    onclick="setWord('STATISTICS')"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono"
+                  >
+                    STATISTICS
+                  </button>
+                  <button
+                    type="button"
+                    onclick="setWord('INFINITY')"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono"
+                  >
+                    INFINITY
+                  </button>
+                  <button
+                    type="button"
+                    onclick="setWord('BALLOON')"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-600 text-xs font-mono"
+                  >
+                    BALLOON
+                  </button>
+                </div>
+                <div
+                  id="wordFreqBadges"
+                  class="flex flex-wrap gap-1.5"
+                  dir="ltr"
+                ></div>
+                <div
+                  class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-between"
+                >
+                  <span class="text-xs text-slate-300 en-text"
+                    >Distinct Arrangements:</span
+                  >
+                  <span
+                    id="wordPermResult"
+                    class="text-2xl font-mono font-black text-cyan-300"
+                    >50,400</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-tab B: Bayes 3-Machine Tree -->
+            <div id="m3PanelBayes" class="hidden space-y-4">
+              <div class="text-xs text-slate-300">
+                مثال الامتحان الفعلي (3 ماكينات B1, B2, B3): عدّل النسب وشوف
+                الاحتمال الكلي واحتمال بايز بيتحسبوا لحظياً:
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div
+                  class="p-3.5 rounded-xl bg-slate-950/60 border border-indigo-500/40 space-y-2"
+                >
+                  <div class="font-extrabold text-indigo-300 en-text">
+                    Machine B1
+                  </div>
+                  <label class="flex justify-between items-center"
+                    ><span>الإنتاج P(B1) %:</span
+                    ><input
+                      id="b1P"
+                      type="number"
+                      value="30"
+                      oninput="updateBayes()"
+                      class="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  /></label>
+                  <label class="flex justify-between items-center"
+                    ><span>التالف P(D|B1) %:</span
+                    ><input
+                      id="b1D"
+                      type="number"
+                      value="2"
+                      step="0.5"
+                      oninput="updateBayes()"
+                      class="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  /></label>
+                </div>
+                <div
+                  class="p-3.5 rounded-xl bg-slate-950/60 border border-cyan-500/40 space-y-2"
+                >
+                  <div class="font-extrabold text-cyan-300 en-text">
+                    Machine B2
+                  </div>
+                  <label class="flex justify-between items-center"
+                    ><span>الإنتاج P(B2) %:</span
+                    ><input
+                      id="b2P"
+                      type="number"
+                      value="45"
+                      oninput="updateBayes()"
+                      class="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  /></label>
+                  <label class="flex justify-between items-center"
+                    ><span>التالف P(D|B2) %:</span
+                    ><input
+                      id="b2D"
+                      type="number"
+                      value="3"
+                      step="0.5"
+                      oninput="updateBayes()"
+                      class="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  /></label>
+                </div>
+                <div
+                  class="p-3.5 rounded-xl bg-slate-950/60 border border-emerald-500/40 space-y-2"
+                >
+                  <div class="font-extrabold text-emerald-300 en-text">
+                    Machine B3
+                  </div>
+                  <label class="flex justify-between items-center"
+                    ><span>الإنتاج P(B3) %:</span
+                    ><input
+                      id="b3P"
+                      type="number"
+                      value="25"
+                      oninput="updateBayes()"
+                      class="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  /></label>
+                  <label class="flex justify-between items-center"
+                    ><span>التالف P(D|B3) %:</span
+                    ><input
+                      id="b3D"
+                      type="number"
+                      value="2"
+                      step="0.5"
+                      oninput="updateBayes()"
+                      class="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  /></label>
+                </div>
+              </div>
+              <div id="bayesResults" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 4: RANDOM VARIABLES                                          -->
+        <!-- =================================================================== -->
+        <section id="tab-4" class="tab-panel space-y-6">
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 text-white shadow-lg"
+          >
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2 en-text"
+              >Module 4 • Random Variables (PDF, CDF, Expectation &amp;
+              Variance)</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-black">
+              المتغيرات العشوائية ودوال التوزيع
+            </h2>
+            <p class="text-emerald-100 text-sm mt-1">
+              شروط دالة الكثافة PDF، خصائص الدالة التراكمية CDF، القيمة
+              المتوقعة، والتباين.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div
+              class="p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2"
+            >
+              <div class="font-extrabold text-emerald-500 en-text">
+                PDF Conditions
+              </div>
+              <div
+                class="math-box bg-slate-50 dark:bg-slate-900 text-xs w-full"
+              >
+                f(x) ≥ 0 &nbsp;|&nbsp; ∑f(x)=1 or ∫f(x)dx=1
+              </div>
+            </div>
+            <div
+              class="p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2"
+            >
+              <div class="font-extrabold text-cyan-500 en-text">
+                CDF Properties ⚠️
+              </div>
+              <div
+                class="math-box bg-slate-50 dark:bg-slate-900 text-xs w-full"
+              >
+                F(−∞)=0 &nbsp;|&nbsp; F(+∞)=1 &nbsp;|&nbsp; f(x)=F′(x)
+              </div>
+            </div>
+            <div
+              class="p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 space-y-2"
+            >
+              <div class="font-extrabold text-indigo-500 en-text">
+                Expectation &amp; Variance
+              </div>
+              <div
+                class="math-box bg-slate-50 dark:bg-slate-900 text-xs w-full"
+              >
+                Var(X) = E(X²) − [E(X)]²
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB 4: CONTINUOUS PDF/CDF EXPLORER -->
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white border border-emerald-500/30 shadow-xl space-y-5"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span
+                  class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold"
+                  >مختبر تفاعلي 4</span
+                >
+                <h3 class="text-lg sm:text-xl font-black mt-1">
+                  مستكشف دوال الـ PDF والـ CDF (مسائل الامتحانات والكويزات)
+                </h3>
+              </div>
+              <select
+                id="rvPresetSelect"
+                onchange="loadRVPreset()"
+                class="px-3.5 py-2 rounded-xl bg-slate-950 border border-emerald-500/50 text-xs font-mono text-emerald-300 focus:outline-none"
+              >
+                <option value="kx2">
+                  1) f(x) = k·x² on (1, 3) [Final Exam]
+                </option>
+                <option value="ksqrtx">
+                  2) f(x) = k·√x on (0, 4) [Quiz 2 Model A]
+                </option>
+                <option value="x2div3">
+                  3) f(x) = x²/3 on (−1, 2) [Final Exam]
+                </option>
+                <option value="exp3">
+                  4) f(x) = k·e⁻³ˣ on (0, ∞) [Quiz 2 Model B]
+                </option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div
+                class="p-3 rounded-xl bg-slate-950/60 border border-slate-700"
+              >
+                <div class="flex justify-between font-bold mb-1 en-text">
+                  <span>Lower Bound (a)</span
+                  ><span id="rvAVal" class="text-cyan-400 font-mono">1.0</span>
+                </div>
+                <input
+                  id="rvASlider"
+                  type="range"
+                  step="0.1"
+                  class="w-full"
+                  oninput="updateRVExplorer()"
+                />
+              </div>
+              <div
+                class="p-3 rounded-xl bg-slate-950/60 border border-slate-700"
+              >
+                <div class="flex justify-between font-bold mb-1 en-text">
+                  <span>Upper Bound (b)</span
+                  ><span id="rvBVal" class="text-emerald-400 font-mono"
+                    >2.0</span
+                  >
+                </div>
+                <input
+                  id="rvBSlider"
+                  type="range"
+                  step="0.1"
+                  class="w-full"
+                  oninput="updateRVExplorer()"
+                />
+              </div>
+            </div>
+
+            <div
+              class="canvas-container bg-slate-950/70 border border-slate-700 h-56 p-2"
+            >
+              <canvas id="rvExplorerCanvas"></canvas>
+            </div>
+
+            <div
+              id="rvStepOutput"
+              class="p-4 rounded-xl bg-slate-950/70 border border-emerald-500/30 text-xs sm:text-sm font-mono text-slate-200 space-y-1.5"
+              dir="ltr"
+            ></div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 5: PROBABILITY DISTRIBUTIONS & MGF                           -->
+        <!-- =================================================================== -->
+        <section id="tab-5" class="tab-panel space-y-6">
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-l from-cyan-600 to-blue-600 text-white shadow-lg"
+          >
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2 en-text"
+              >Module 5 • 7 Probability Distributions &amp; MGF</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-black">
+              التوزيعات الاحتمالية السبعة ودالة توليد العزوم (MGF)
+            </h2>
+            <p class="text-cyan-100 text-sm mt-1">
+              أهم شابتر في الفاينال: الجدول الذهبي الشامل، قواعد الـ MGF،
+              ومختبرات حية للتوزيعات.
+            </p>
+          </div>
+
+          <!-- Master 7-Distribution Table -->
+          <div
+            class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 overflow-x-auto"
+          >
+            <h3 class="text-base font-extrabold mb-3">
+              الجدول الذهبي الشامل للتوزيعات السبعة
+            </h3>
+            <table
+              class="w-full text-xs text-center border-collapse min-w-[720px] en-text"
+            >
+              <thead>
+                <tr
+                  class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                >
+                  <th class="p-2.5 text-left">Distribution</th>
+                  <th class="p-2.5">PMF / PDF</th>
+                  <th class="p-2.5">CDF F(x)</th>
+                  <th class="p-2.5">Mean μ</th>
+                  <th class="p-2.5">Variance σ²</th>
+                  <th class="p-2.5">MGF M<sub>X</sub>(t)</th>
+                </tr>
+              </thead>
+              <tbody
+                class="divide-y divide-slate-200 dark:divide-slate-700/70 font-mono"
+              >
+                <tr>
+                  <td class="p-2 text-left font-bold text-indigo-500">
+                    Bernoulli(p)
+                  </td>
+                  <td>pˣ(1−p)¹⁻ˣ</td>
+                  <td>—</td>
+                  <td>p</td>
+                  <td>p(1−p)</td>
+                  <td>q + peᵗ</td>
+                </tr>
+                <tr>
+                  <td class="p-2 text-left font-bold text-cyan-500">
+                    Binomial(n,p)
+                  </td>
+                  <td>C(n,x)pˣqⁿ⁻ˣ</td>
+                  <td>∑</td>
+                  <td>np</td>
+                  <td>npq</td>
+                  <td>(q + peᵗ)ⁿ</td>
+                </tr>
+                <tr>
+                  <td class="p-2 text-left font-bold text-amber-500">
+                    Geometric(p)
+                  </td>
+                  <td>p(1−p)ˣ⁻¹</td>
+                  <td>1−(1−p)ˣ</td>
+                  <td>1/p</td>
+                  <td>(1−p)/p²</td>
+                  <td>peᵗ/(1−qeᵗ)</td>
+                </tr>
+                <tr>
+                  <td class="p-2 text-left font-bold text-emerald-500">
+                    Poisson(λ)
+                  </td>
+                  <td>e⁻λ·λˣ / x!</td>
+                  <td>∑</td>
+                  <td>λ</td>
+                  <td>λ</td>
+                  <td>e^(λ(eᵗ−1))</td>
+                </tr>
+                <tr>
+                  <td class="p-2 text-left font-bold text-violet-500">
+                    Uniform(0,θ)
+                  </td>
+                  <td>1/θ</td>
+                  <td>x/θ</td>
+                  <td>θ/2</td>
+                  <td>θ²/12</td>
+                  <td>(e^(θt)−1)/(θt)</td>
+                </tr>
+                <tr>
+                  <td class="p-2 text-left font-bold text-pink-500">
+                    Exponential(λ)
+                  </td>
+                  <td>λe⁻λˣ</td>
+                  <td>1−e⁻λˣ</td>
+                  <td>1/λ</td>
+                  <td>1/λ²</td>
+                  <td>λ/(λ−t)</td>
+                </tr>
+                <tr>
+                  <td class="p-2 text-left font-bold text-rose-500">
+                    Normal(μ,σ²)
+                  </td>
+                  <td>Bell Curve</td>
+                  <td>Φ((x−μ)/σ)</td>
+                  <td>μ</td>
+                  <td>σ²</td>
+                  <td>e^(μt + ½σ²t²)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- MGF Essential Rules Box -->
+          <div
+            class="p-5 rounded-2xl bg-amber-500/10 border-2 border-amber-500/40 space-y-3"
+          >
+            <div
+              class="font-extrabold text-amber-600 dark:text-amber-300 text-sm en-text"
+            >
+              ⚡ MGF Essential Rules &amp; Exam Example
+            </div>
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono text-center"
+              dir="ltr"
+            >
+              <div
+                class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/30 text-rose-500 font-bold"
+              >
+                M<sub>X</sub>(0) = 1 (NOT 0!)
+              </div>
+              <div
+                class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/30"
+              >
+                E(X) = M′<sub>X</sub>(0)
+              </div>
+              <div
+                class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/30"
+              >
+                E(X²) = M″<sub>X</sub>(0)
+              </div>
+              <div
+                class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/30 text-cyan-500 font-bold"
+              >
+                M<sub>aX+b</sub>(t) = e<sup>bt</sup> M<sub>X</sub>(at)
+              </div>
+            </div>
+            <div
+              class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 text-xs font-mono leading-relaxed"
+              dir="ltr"
+            >
+              <strong class="text-indigo-500">Exam Example:</strong> Let
+              M<sub>X</sub>(t) = e<sup>5t + 2t²</sup> and Y = (X − 5)/2 = (1/2)X
+              − 5/2.<br />
+              Then M<sub>Y</sub>(t) = e<sup>−(5/2)t</sup> · M<sub>X</sub>(t/2) =
+              e<sup>−(5/2)t</sup> · e<sup>5(t/2) + 2(t/2)²</sup> =
+              <strong class="text-emerald-500">e<sup>½ t²</sup></strong>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB 5: DISTRIBUTIONS LAB -->
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white border border-cyan-500/30 shadow-xl space-y-5"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span
+                  class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold"
+                  >مختبر تفاعلي 5</span
+                >
+                <h3 class="text-lg sm:text-xl font-black mt-1">
+                  مختبر التوزيعات (Normal, Binomial, Poisson, Geo &amp; Exp)
+                </h3>
+              </div>
+              <div
+                class="flex flex-wrap gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-700 en-text"
+              >
+                <button
+                  type="button"
+                  onclick="switchDistLab('normal')"
+                  id="dlBtnNormal"
+                  class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white text-xs font-bold"
+                >
+                  Normal
+                </button>
+                <button
+                  type="button"
+                  onclick="switchDistLab('binom')"
+                  id="dlBtnBinom"
+                  class="px-3 py-1.5 rounded-lg text-slate-300 text-xs font-bold"
+                >
+                  Binomial
+                </button>
+                <button
+                  type="button"
+                  onclick="switchDistLab('pois')"
+                  id="dlBtnPois"
+                  class="px-3 py-1.5 rounded-lg text-slate-300 text-xs font-bold"
+                >
+                  Poisson
+                </button>
+                <button
+                  type="button"
+                  onclick="switchDistLab('geoexp')"
+                  id="dlBtnGeoexp"
+                  class="px-3 py-1.5 rounded-lg text-slate-300 text-xs font-bold"
+                >
+                  Geo &amp; Exp
+                </button>
+              </div>
+            </div>
+
+            <!-- Normal Panel -->
+            <div id="dlPanelNormal" class="space-y-4">
+              <div
+                class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-xl"
+              >
+                💡 مثال الامتحان الافتراضي:
+                <span class="font-mono" dir="ltr">X ~ N(8, 25)</span> — انتبه إن
+                <span class="font-mono">σ² = 25</span> يعني
+                <strong class="font-mono">σ = 5</strong> (وليس 25)!
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div
+                  class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-700"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span>Mean μ</span
+                    ><span id="nMuV" class="font-mono text-cyan-400">8</span>
+                  </div>
+                  <input
+                    id="nMu"
+                    type="number"
+                    value="8"
+                    oninput="updateDistNormal()"
+                    class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  />
+                </div>
+                <div
+                  class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-700"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span>Var σ²</span
+                    ><span id="nVarV" class="font-mono text-indigo-400"
+                      >25 (σ=5)</span
+                    >
+                  </div>
+                  <input
+                    id="nVar"
+                    type="number"
+                    min="1"
+                    value="25"
+                    oninput="updateDistNormal()"
+                    class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  />
+                </div>
+                <div
+                  class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-700"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span>Lower a</span
+                    ><span id="nAV" class="font-mono text-emerald-400">6</span>
+                  </div>
+                  <input
+                    id="nA"
+                    type="number"
+                    value="6"
+                    oninput="updateDistNormal()"
+                    class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  />
+                </div>
+                <div
+                  class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-700"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span>Upper b</span
+                    ><span id="nBV" class="font-mono text-amber-400">11</span>
+                  </div>
+                  <input
+                    id="nB"
+                    type="number"
+                    value="11"
+                    oninput="updateDistNormal()"
+                    class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-center"
+                  />
+                </div>
+              </div>
+              <div
+                class="canvas-container bg-slate-950/70 border border-slate-700 h-56 p-2"
+              >
+                <canvas id="distNormalCanvas"></canvas>
+              </div>
+              <div
+                id="distNormalOut"
+                class="p-3 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-center font-mono text-sm text-cyan-200"
+                dir="ltr"
+              ></div>
+            </div>
+
+            <!-- Binomial Panel -->
+            <div id="dlPanelBinom" class="hidden space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div
+                  class="p-3 rounded-xl bg-slate-950/60 border border-slate-700"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span>n</span
+                    ><span id="bNV" class="font-mono text-indigo-400">10</span>
+                  </div>
+                  <input
+                    id="bN"
+                    type="range"
+                    min="1"
+                    max="20"
+                    value="10"
+                    class="w-full"
+                    oninput="updateDistBinom()"
+                  />
+                </div>
+                <div
+                  class="p-3 rounded-xl bg-slate-950/60 border border-slate-700"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span>p</span
+                    ><span id="bPV" class="font-mono text-cyan-400">0.50</span>
+                  </div>
+                  <input
+                    id="bP"
+                    type="range"
+                    min="0.05"
+                    max="0.95"
+                    step="0.05"
+                    value="0.5"
+                    class="w-full"
+                    oninput="updateDistBinom()"
+                  />
+                </div>
+                <div
+                  class="p-3 rounded-xl bg-slate-950/60 border border-slate-700"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span>x</span
+                    ><span id="bXV" class="font-mono text-amber-400">5</span>
+                  </div>
+                  <input
+                    id="bX"
+                    type="range"
+                    min="0"
+                    max="20"
+                    value="5"
+                    class="w-full"
+                    oninput="updateDistBinom()"
+                  />
+                </div>
+              </div>
+              <div
+                id="distBinomOut"
+                class="flex flex-wrap justify-center gap-2 text-xs font-mono"
+                dir="ltr"
+              ></div>
+              <div
+                class="canvas-container bg-slate-950/70 border border-slate-700 h-52 p-2"
+              >
+                <canvas id="distBinomCanvas"></canvas>
+              </div>
+            </div>
+
+            <!-- Poisson Panel -->
+            <div id="dlPanelPois" class="hidden space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div
+                  class="p-3 rounded-xl bg-slate-950/60 border border-slate-700"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span>Mean λ (Exam default: 3)</span
+                    ><span id="pLamV" class="font-mono text-emerald-400"
+                      >3.0</span
+                    >
+                  </div>
+                  <input
+                    id="pLam"
+                    type="range"
+                    min="0.5"
+                    max="12"
+                    step="0.5"
+                    value="3"
+                    class="w-full"
+                    oninput="updateDistPois()"
+                  />
+                </div>
+                <div
+                  class="p-3 rounded-xl bg-slate-950/60 border border-slate-700"
+                >
+                  <div class="flex justify-between mb-1">
+                    <span>Target x (Exam default: 5)</span
+                    ><span id="pXV" class="font-mono text-amber-400">5</span>
+                  </div>
+                  <input
+                    id="pX"
+                    type="range"
+                    min="0"
+                    max="15"
+                    value="5"
+                    class="w-full"
+                    oninput="updateDistPois()"
+                  />
+                </div>
+              </div>
+              <div
+                id="distPoisOut"
+                class="flex flex-wrap justify-center gap-2 text-xs font-mono"
+                dir="ltr"
+              ></div>
+              <div
+                class="canvas-container bg-slate-950/70 border border-slate-700 h-52 p-2"
+              >
+                <canvas id="distPoisCanvas"></canvas>
+              </div>
+            </div>
+
+            <!-- Geometric & Exponential Panel -->
+            <div
+              id="dlPanelGeoexp"
+              class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"
+            >
+              <div
+                class="p-4 rounded-xl bg-slate-950/60 border border-amber-500/30 space-y-3"
+              >
+                <div class="font-extrabold text-amber-300 en-text">
+                  Geometric(p) — First Success at Trial x
+                </div>
+                <div class="flex justify-between">
+                  <span
+                    >p =
+                    <span id="gPV" class="font-mono text-cyan-300"
+                      >0.70</span
+                    ></span
+                  ><span
+                    >x =
+                    <span id="gXV" class="font-mono text-amber-300"
+                      >3</span
+                    ></span
+                  >
+                </div>
+                <input
+                  id="gP"
+                  type="range"
+                  min="0.1"
+                  max="0.9"
+                  step="0.05"
+                  value="0.7"
+                  class="w-full"
+                  oninput="updateGeoExp()"
+                />
+                <input
+                  id="gX"
+                  type="range"
+                  min="1"
+                  max="10"
+                  value="3"
+                  class="w-full"
+                  oninput="updateGeoExp()"
+                />
+                <div
+                  id="geoOut"
+                  class="p-3 rounded-lg bg-slate-900 font-mono space-y-1"
+                  dir="ltr"
+                ></div>
+              </div>
+              <div
+                class="p-4 rounded-xl bg-slate-950/60 border border-pink-500/30 space-y-3"
+              >
+                <div class="font-extrabold text-pink-300 en-text">
+                  Exponential(λ) &amp; Memoryless Demo
+                </div>
+                <div class="flex justify-between">
+                  <span
+                    >λ =
+                    <span id="eLamV" class="font-mono text-pink-300"
+                      >3.0</span
+                    ></span
+                  ><span
+                    >s = <span id="eSV" class="font-mono">2</span>, t =
+                    <span id="eTV" class="font-mono">1</span></span
+                  >
+                </div>
+                <input
+                  id="eLam"
+                  type="range"
+                  min="0.5"
+                  max="5"
+                  step="0.5"
+                  value="3"
+                  class="w-full"
+                  oninput="updateGeoExp()"
+                />
+                <div
+                  id="expOut"
+                  class="p-3 rounded-lg bg-slate-900 font-mono space-y-1"
+                  dir="ltr"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- MODULE 6: ENGLISH EXAM PROOFS VAULT                                 -->
+        <!-- =================================================================== -->
+        <section id="tab-6" class="tab-panel space-y-6">
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-l from-purple-600 to-indigo-600 text-white shadow-lg"
+          >
+            <span
+              class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2 en-text"
+              >Module 6 • High-Frequency Exam Proofs Vault</span
+            >
+            <h2 class="text-2xl sm:text-3xl font-black">
+              خزنة إثباتات الامتحان (9 إثباتات بالإنجليزي)
+            </h2>
+            <p class="text-purple-100 text-sm mt-1">
+              أشهر 9 إثباتات بتتكرر في امتحانات د. السعداني ود. الشحات جاهزة
+              للكتابة، مع زر "اختبر حفظك".
+            </p>
+          </div>
+          <div id="proofsContainer" class="space-y-4"></div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECTION 7: ENGLISH EXAM BANK & MOCK SIMULATOR (30 QUESTIONS)        -->
+        <!-- =================================================================== -->
+        <section id="tab-7" class="tab-panel space-y-6">
+          <div
+            class="p-6 rounded-2xl bg-gradient-to-l from-rose-600 via-pink-600 to-indigo-600 text-white shadow-lg"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span
+                  class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2 en-text"
+                  >Section 7 • 30 Real Exam Questions (English)</span
+                >
+                <h2 class="text-2xl sm:text-3xl font-black">
+                  بنك الأسئلة وامتحان تجريبي بالإنجليزي
+                </h2>
+                <p class="text-rose-100 text-sm mt-1">
+                  مبني بالكامل على امتحاناتك الحقيقية بكل تركّاتها — اختار بين
+                  وضع التدريب أو الامتحان بالوقت.
+                </p>
+              </div>
+              <div
+                class="flex items-center gap-3 bg-slate-950/35 px-4 py-2.5 rounded-xl border border-white/20"
+              >
+                <div class="text-center">
+                  <div class="text-[10px] text-rose-100">النتيجة</div>
+                  <div id="quizScore" class="text-lg font-mono font-black">
+                    0 / 0
+                  </div>
+                </div>
+                <div class="w-px h-8 bg-white/20"></div>
+                <div id="timerBox" class="hidden text-center">
+                  <div class="text-[10px] text-amber-200">الوقت المتبقي</div>
+                  <div
+                    id="mockTimer"
+                    class="text-lg font-mono font-black text-amber-300"
+                  >
+                    20:00
+                  </div>
+                </div>
+                <div id="accBox" class="text-center">
+                  <div class="text-[10px] text-rose-100">الدقة</div>
+                  <div
+                    id="quizAccuracy"
+                    class="text-lg font-mono font-black text-emerald-300"
+                  >
+                    0%
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode Switch & Filters -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-2">
+              <button
+                type="button"
+                id="modePracticeBtn"
+                onclick="setQuizMode('practice')"
+                class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow transition"
+              >
+                وضع التدريب (تصحيح فوري)
+              </button>
+              <button
+                type="button"
+                id="modeMockBtn"
+                onclick="setQuizMode('mock')"
+                class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold transition"
+              >
+                امتحان تجريبي (20 دقيقة ⏱️)
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                id="submitMockBtn"
+                onclick="submitMockExam()"
+                class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow transition"
+              >
+                تسليم الامتحان وإظهار النتيجة ✓
+              </button>
+              <button
+                type="button"
+                onclick="resetQuiz()"
+                class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 hover:text-white text-rose-500 text-xs font-bold transition"
+              >
+                إعادة 🔄
+              </button>
+            </div>
+          </div>
+
+          <div id="quizFilters" class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="filterQuiz('all')"
+              data-cat="all"
+              class="q-filter px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold"
+            >
+              All (30)
+            </button>
+            <button
+              type="button"
+              onclick="filterQuiz('tf')"
+              data-cat="tf"
+              class="q-filter px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+            >
+              True / False (14)
+            </button>
+            <button
+              type="button"
+              onclick="filterQuiz('mcq')"
+              data-cat="mcq"
+              class="q-filter px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+            >
+              MCQ (16)
+            </button>
+            <button
+              type="button"
+              onclick="filterQuiz('desc')"
+              data-cat="desc"
+              class="q-filter px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+            >
+              Descriptive
+            </button>
+            <button
+              type="button"
+              onclick="filterQuiz('prob')"
+              data-cat="prob"
+              class="q-filter px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+            >
+              Probability
+            </button>
+            <button
+              type="button"
+              onclick="filterQuiz('rv')"
+              data-cat="rv"
+              class="q-filter px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+            >
+              Random Variables
+            </button>
+            <button
+              type="button"
+              onclick="filterQuiz('dist')"
+              data-cat="dist"
+              class="q-filter px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"
+            >
+              Distributions &amp; MGF
+            </button>
+          </div>
+
+          <div
+            id="mockSummaryBanner"
+            class="hidden p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-sm font-bold text-center"
+          ></div>
+          <div id="quizContainer" class="space-y-4"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- QUICK FORMULA SHEET MODAL -->
+    <div
+      id="formulaModal"
+      class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden"
+      >
+        <div
+          class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between"
+        >
+          <h3 class="font-black text-base flex items-center gap-2">
+            <span>📋</span> ورقة القوانين السريعة (Quick Formula Sheet)
+          </h3>
+          <button
+            type="button"
+            onclick="toggleFormulaModal(false)"
+            class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-xs font-bold transition"
+          >
+            إغلاق ✕
+          </button>
+        </div>
+        <div
+          class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 text-xs en-text"
+        >
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 space-y-1.5 font-mono"
+          >
+            <div class="font-bold text-cyan-500 text-sm mb-1">
+              1. Descriptive Statistics
+            </div>
+            <div>Combined Mean: (n₁x̄₁ + n₂x̄₂) / (n₁ + n₂)</div>
+            <div>Grouped Mean: x̄ = ∑fᵢxᵢ / ∑fᵢ</div>
+            <div>Median: L + [(N/2 − C) / f] × i</div>
+            <div>Mode: L + [Δ₁ / (Δ₁ + Δ₂)] × i</div>
+            <div class="text-rose-400">MD = ∑|xᵢ − x̄| / n (NOT n−1)</div>
+            <div>Sample Var: s² = ∑(xᵢ−x̄)² / (n−1) | CV = (s/x̄)×100%</div>
+          </div>
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 space-y-1.5 font-mono"
+          >
+            <div class="font-bold text-amber-500 text-sm mb-1">
+              2. Correlation &amp; Regression
+            </div>
+            <div>r = [n∑XY − ∑X∑Y] / √([n∑X²−(∑X)²][n∑Y²−(∑Y)²])</div>
+            <div>Spearman: ρ = 1 − [6∑d² / n(n²−1)]</div>
+            <div>b = [n∑XY − ∑X∑Y] / [n∑X² − (∑X)²]</div>
+            <div>a = (∑Y − b∑X) / n ⇒ Ŷ = a + bX</div>
+          </div>
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 space-y-1.5 font-mono"
+          >
+            <div class="font-bold text-violet-500 text-sm mb-1">
+              3. Counting &amp; Probability
+            </div>
+            <div>ⁿPᵣ = n!/(n−r)! | ⁿCᵣ = n!/[r!(n−r)!] | ⁿHᵣ = ⁿ⁺ʳ⁻¹Cᵣ</div>
+            <div>P(A∪B) = P(A) + P(B) − P(A∩B)</div>
+            <div>P(A|B) = P(A∩B) / P(B)</div>
+            <div>Bayes: P(Aⱼ|H) = P(Aⱼ)P(H|Aⱼ) / ∑P(Aᵢ)P(H|Aᵢ)</div>
+            <div>Independent: P(A∩B) = P(A)·P(B)</div>
+          </div>
+          <div
+            class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 space-y-1.5 font-mono"
+          >
+            <div class="font-bold text-emerald-500 text-sm mb-1">
+              4. Random Variables &amp; MGF
+            </div>
+            <div>F(−∞)=0, F(+∞)=1, f(x)=F′(x)</div>
+            <div>Var(X) = E(X²) − [E(X)]²</div>
+            <div class="text-rose-400">
+              M_X(0) = 1 | E(X)=M′(0) | E(X²)=M″(0)
+            </div>
+            <div>M_(aX+b)(t) = e^(bt) · M_X(at)</div>
+            <div>Normal Z = (X − μ) / σ | Exp: F(x) = 1 − e^(−λx)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT ENGINE                                                     -->
+    <!-- ===================================================================== -->
+    <script>
+      // ---------- NAVIGATION & THEME ----------
+      const TABS = [
+        {
+          id: "tab-1",
+          title: "1. الإحصاء الوصفي",
+          sub: "Descriptive Stats",
+          icon: "📊",
+        },
+        {
+          id: "tab-2",
+          title: "2. الارتباط والانحدار",
+          sub: "Correlation & Reg",
+          icon: "📉",
+        },
+        {
+          id: "tab-3",
+          title: "3. العد والاحتمالات",
+          sub: "Counting & Bayes",
+          icon: "🎲",
+        },
+        {
+          id: "tab-4",
+          title: "4. المتغيرات العشوائية",
+          sub: "Random Variables",
+          icon: "📈",
+        },
+        {
+          id: "tab-5",
+          title: "5. التوزيعات والـ MGF",
+          sub: "7 Dist & MGF",
+          icon: "🔔",
+        },
+        {
+          id: "tab-6",
+          title: "6. خزنة الإثباتات",
+          sub: "9 English Proofs",
+          icon: "📜",
+        },
+        {
+          id: "tab-7",
+          title: "7. بنك الأسئلة (30)",
+          sub: "Exam & Simulator",
+          icon: "🏆",
+        },
+      ];
+      let activeTab = "tab-1";
+      const visitedTabs = new Set(["tab-1"]);
+
+      function renderNav() {
+        const dNav = document.getElementById("desktopNav");
+        const mNav = document.getElementById("mobileNav");
+        dNav.innerHTML = "";
+        mNav.innerHTML = "";
+        TABS.forEach((t) => {
+          const active = t.id === activeTab;
+          const visited = visitedTabs.has(t.id);
+          const db = document.createElement("button");
+          db.type = "button";
+          db.onclick = () => switchTab(t.id);
+          db.className = `w-full text-right px-3 py-2.5 rounded-xl flex items-center justify-between transition ${
+            active
+              ? "bg-gradient-to-l from-indigo-600 to-cyan-600 text-white shadow-md"
+              : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+          }`;
+          db.innerHTML = `<div class="flex items-center gap-2.5"><span>${t.icon}</span><div><div class="text-xs font-extrabold">${t.title}</div><div class="text-[10px] en-text ${active ? "text-cyan-100" : "text-slate-400"}">${t.sub}</div></div></div><span class="text-xs">${visited ? (active ? "●" : "✓") : ""}</span>`;
+          dNav.appendChild(db);
+
+          const mb = document.createElement("button");
+          mb.type = "button";
+          mb.onclick = () => switchTab(t.id);
+          mb.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 ${active ? "bg-indigo-600 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`;
+          mb.innerHTML = `<span>${t.icon}</span><span>${t.title}</span>`;
+          mNav.appendChild(mb);
+        });
+        document.getElementById("progressBar").style.width =
+          Math.round((visitedTabs.size / TABS.length) * 100) + "%";
+        document.getElementById("progressText").textContent =
+          `${visitedTabs.size}/${TABS.length}`;
+      }
+
+      function switchTab(id) {
+        activeTab = id;
+        visitedTabs.add(id);
+        document
+          .querySelectorAll(".tab-panel")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        renderNav();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(redrawActiveCanvas, 60);
+      }
+
+      function redrawActiveCanvas() {
+        if (activeTab === "tab-1") computeGrouped();
+        if (activeTab === "tab-2") drawScatter();
+        if (activeTab === "tab-4") updateRVExplorer();
+        if (activeTab === "tab-5") {
+          if (activeDistLab === "normal") updateDistNormal();
+          if (activeDistLab === "binom") updateDistBinom();
+          if (activeDistLab === "pois") updateDistPois();
+        }
+      }
+
+      function toggleFormulaModal(show) {
+        document
+          .getElementById("formulaModal")
+          .classList.toggle("hidden", !show);
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+        setTimeout(redrawActiveCanvas, 50);
+      });
+
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(rect.width - 16, 260);
+        const h = Math.max(rect.height - 16, 170);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      // ---------- MODULE 1: GROUPED DATA LAB ----------
+      let groupedClasses = [];
+      function loadGroupedPreset(key) {
+        if (key === "exam") {
+          groupedClasses = [
+            { l: 5, u: 15, f: 8 },
+            { l: 15, u: 25, f: 16 },
+            { l: 25, u: 35, f: 10 },
+            { l: 35, u: 45, f: 42 },
+            { l: 45, u: 55, f: 24 },
+            { l: 55, u: 65, f: 12 },
+          ];
+        } else {
+          groupedClasses = [
+            { l: 63, u: 69, f: 7 },
+            { l: 69, u: 75, f: 14 },
+            { l: 75, u: 81, f: 19 },
+            { l: 81, u: 87, f: 25 },
+            { l: 87, u: 93, f: 20 },
+            { l: 93, u: 99, f: 5 },
+          ];
+        }
+        renderGroupedTable();
+        computeGrouped();
+      }
+
+      function renderGroupedTable() {
+        const tb = document.getElementById("groupedTableBody");
+        let cf = 0;
+        tb.innerHTML = groupedClasses
+          .map((c, idx) => {
+            const mid = (c.l + c.u) / 2;
+            cf += c.f;
+            return `
+          <tr>
+            <td class="p-2">${c.l} – ${c.u}</td>
+            <td class="p-2 text-slate-300">${mid}</td>
+            <td class="p-1.5"><input type="number" min="0" value="${c.f}" onchange="updateGroupedFreq(${idx}, this.value)"
+              class="w-16 px-2 py-1 rounded bg-slate-950 border border-cyan-500/40 text-center text-cyan-300 font-bold" /></td>
+            <td class="p-2" id="gfx-${idx}">${(c.f * mid).toFixed(0)}</td>
+            <td class="p-2 text-emerald-300" id="gcf-${idx}">${cf}</td>
+          </tr>
+        `;
+          })
+          .join("");
+      }
+
+      function updateGroupedFreq(idx, val) {
+        groupedClasses[idx].f = Math.max(0, parseInt(val, 10) || 0);
+        computeGrouped();
+      }
+
+      function computeGrouped() {
+        let N = 0,
+          sumFX = 0,
+          cf = 0;
+        const cfs = [];
+        groupedClasses.forEach((c, idx) => {
+          const mid = (c.l + c.u) / 2;
+          N += c.f;
+          sumFX += c.f * mid;
+          cf += c.f;
+          cfs.push(cf);
+          const fxEl = document.getElementById(`gfx-${idx}`);
+          const cfEl = document.getElementById(`gcf-${idx}`);
+          if (fxEl) fxEl.textContent = (c.f * mid).toFixed(0);
+          if (cfEl) cfEl.textContent = cf;
+        });
+        if (N === 0) return;
+        const mean = sumFX / N;
+        const halfN = N / 2;
+        let medIdx = cfs.findIndex((v) => v >= halfN);
+        if (medIdx < 0) medIdx = 0;
+        const mc = groupedClasses[medIdx];
+        const Lmed = mc.l,
+          Cprev = medIdx > 0 ? cfs[medIdx - 1] : 0,
+          fmed = mc.f || 1,
+          imed = mc.u - mc.l;
+        const median = Lmed + ((halfN - Cprev) / fmed) * imed;
+
+        let modIdx = 0;
+        groupedClasses.forEach((c, i) => {
+          if (c.f > groupedClasses[modIdx].f) modIdx = i;
+        });
+        const moc = groupedClasses[modIdx];
+        const d1 = moc.f - (modIdx > 0 ? groupedClasses[modIdx - 1].f : 0);
+        const d2 =
+          moc.f -
+          (modIdx < groupedClasses.length - 1
+            ? groupedClasses[modIdx + 1].f
+            : 0);
+        const mode = moc.l + (d1 / (d1 + d2 || 1)) * (moc.u - moc.l);
+
+        let sumAbs = 0,
+          sumSq = 0;
+        groupedClasses.forEach((c) => {
+          const mid = (c.l + c.u) / 2;
+          sumAbs += c.f * Math.abs(mid - mean);
+          sumSq += c.f * Math.pow(mid - mean, 2);
+        });
+        const md = sumAbs / N;
+        const sampVar = N > 1 ? sumSq / (N - 1) : 0;
+        const sd = Math.sqrt(sampVar);
+
+        const stats = [
+          { l: "Total (N)", v: N, c: "text-slate-200" },
+          { l: "Mean (x̄)", v: mean.toFixed(2), c: "text-cyan-300" },
+          { l: "Median", v: median.toFixed(2), c: "text-emerald-300" },
+          { l: "Mode", v: mode.toFixed(2), c: "text-amber-300" },
+          { l: "Mean Dev (MD)", v: md.toFixed(2), c: "text-rose-300" },
+          { l: "Sample Var (s²)", v: sampVar.toFixed(2), c: "text-indigo-300" },
+          { l: "Std Dev (s)", v: sd.toFixed(2), c: "text-violet-300" },
+          {
+            l: "C.V. (%)",
+            v: ((sd / mean) * 100).toFixed(1) + "%",
+            c: "text-teal-300",
+          },
+        ];
+        document.getElementById("groupedStatsGrid").innerHTML = stats
+          .map(
+            (s) => `
+        <div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-700 text-center">
+          <div class="text-[10px] text-slate-400 en-text">${s.l}</div>
+          <div class="text-base font-mono font-black ${s.c} mt-0.5">${s.v}</div>
+        </div>
+      `,
+          )
+          .join("");
+
+        document.getElementById("groupedMedianSteps").textContent =
+          `Median Class: [${mc.l}–${mc.u}] | N/2 = ${halfN} | L=${Lmed}, C=${Cprev}, f=${fmed}, i=${imed}  ⇒  Median = ${Lmed} + ((${halfN}−${Cprev})/${fmed})×${imed} = ${median.toFixed(2)}`;
+
+        // Draw Histogram
+        const canvas = document.getElementById("groupedHistCanvas");
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const maxF = Math.max(...groupedClasses.map((c) => c.f), 1);
+        const padL = 32,
+          padR = 16,
+          padT = 26,
+          padB = 30;
+        const plotW = w - padL - padR,
+          plotH = h - padT - padB;
+        const bw = plotW / groupedClasses.length;
+
+        groupedClasses.forEach((c, i) => {
+          const bh = (c.f / maxF) * plotH;
+          const x = padL + i * bw,
+            y = padT + plotH - bh;
+          ctx.fillStyle =
+            i === modIdx && i === medIdx
+              ? "#10b981"
+              : i === modIdx
+                ? "#f59e0b"
+                : i === medIdx
+                  ? "#22d3ee"
+                  : "#4f46e5";
+          ctx.beginPath();
+          ctx.roundRect(x + 2, y, Math.max(bw - 4, 4), bh, [5, 5, 0, 0]);
+          ctx.fill();
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "bold 11px JetBrains Mono";
+          ctx.textAlign = "center";
+          ctx.fillText(c.f, x + bw / 2, y - 6);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "10px JetBrains Mono";
+          ctx.fillText(`${c.l}-${c.u}`, x + bw / 2, h - 10);
+        });
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 10px Inter";
+        ctx.textAlign = "left";
+        ctx.fillText(
+          "Green: Both Modal & Median | Amber: Modal | Cyan: Median",
+          padL,
+          12,
+        );
+      }
+
+      // ---------- MODULE 2: SCATTER & REGRESSION ----------
+      let scatterPts = [];
+      let regA = 0,
+        regB = 0;
+
+      function loadScatterPreset(type) {
+        if (type === "examReg") {
+          const xs = [5, 6, 8, 10, 12, 13, 15, 16, 17],
+            ys = [16, 19, 23, 28, 36, 41, 44, 45, 50];
+          scatterPts = xs.map((x, i) => ({ x, y: ys[i] }));
+        } else {
+          const xs = [3, 4, 10, 11, 12],
+            ys = [12, 10, 11, 9, 2];
+          scatterPts = xs.map((x, i) => ({ x, y: ys[i] }));
+        }
+        drawScatter();
+      }
+      function clearScatter() {
+        scatterPts = [];
+        drawScatter();
+      }
+
+      function getRanks(arr) {
+        const sorted = arr.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+        const ranks = new Array(arr.length);
+        for (let i = 0; i < sorted.length; ) {
+          let j = i;
+          while (j + 1 < sorted.length && sorted[j + 1].v === sorted[i].v) j++;
+          const avg = (i + j) / 2 + 1;
+          for (let k = i; k <= j; k++) ranks[sorted[k].i] = avg;
+          i = j + 1;
+        }
+        return ranks;
+      }
+
+      function drawScatter() {
+        const canvas = document.getElementById("scatterCanvas");
+        if (!canvas) return;
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const maxX = Math.max(20, ...scatterPts.map((p) => p.x + 2));
+        const maxY = Math.max(20, ...scatterPts.map((p) => p.y + 5));
+        const padL = 38,
+          padR = 20,
+          padT = 20,
+          padB = 28;
+        const plotW = w - padL - padR,
+          plotH = h - padT - padB;
+        const toX = (x) => padL + (x / maxX) * plotW;
+        const toY = (y) => padT + plotH - (y / maxY) * plotH;
+
+        ctx.strokeStyle = "rgba(148,163,184,0.15)";
+        for (let i = 0; i <= 5; i++) {
+          const gx = (maxX * i) / 5,
+            gy = (maxY * i) / 5;
+          ctx.beginPath();
+          ctx.moveTo(toX(gx), padT);
+          ctx.lineTo(toX(gx), padT + plotH);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(padL, toY(gy));
+          ctx.lineTo(w - padR, toY(gy));
+          ctx.stroke();
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "10px JetBrains Mono";
+          ctx.textAlign = "center";
+          ctx.fillText(gx.toFixed(0), toX(gx), h - 8);
+          ctx.textAlign = "right";
+          ctx.fillText(gy.toFixed(0), padL - 6, toY(gy) + 3);
+        }
+
+        const n = scatterPts.length;
+        if (n >= 2) {
+          const sx = scatterPts.reduce((s, p) => s + p.x, 0);
+          const sy = scatterPts.reduce((s, p) => s + p.y, 0);
+          const sxy = scatterPts.reduce((s, p) => s + p.x * p.y, 0);
+          const sx2 = scatterPts.reduce((s, p) => s + p.x * p.x, 0);
+          const sy2 = scatterPts.reduce((s, p) => s + p.y * p.y, 0);
+
+          const num = n * sxy - sx * sy;
+          const denX = n * sx2 - sx * sx;
+          const denY = n * sy2 - sy * sy;
+          const r = denX > 0 && denY > 0 ? num / Math.sqrt(denX * denY) : 0;
+          regB = denX > 0 ? num / denX : 0;
+          regA = (sy - regB * sx) / n;
+
+          const rx = getRanks(scatterPts.map((p) => p.x));
+          const ry = getRanks(scatterPts.map((p) => p.y));
+          const d2 = rx.reduce((s, v, i) => s + Math.pow(v - ry[i], 2), 0);
+          const rho = 1 - (6 * d2) / (n * (n * n - 1));
+
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(toX(0), toY(regA));
+          ctx.lineTo(toX(maxX), toY(regA + regB * maxX));
+          ctx.stroke();
+
+          document.getElementById("scSumsBar").innerHTML = `
+          <span class="px-2 py-1 rounded bg-slate-950 border border-slate-700">n=${n}</span>
+          <span class="px-2 py-1 rounded bg-slate-950 border border-slate-700">∑X=${sx.toFixed(1)}</span>
+          <span class="px-2 py-1 rounded bg-slate-950 border border-slate-700">∑Y=${sy.toFixed(1)}</span>
+          <span class="px-2 py-1 rounded bg-slate-950 border border-slate-700">∑X²=${sx2.toFixed(1)}</span>
+          <span class="px-2 py-1 rounded bg-slate-950 border border-slate-700">∑Y²=${sy2.toFixed(1)}</span>
+          <span class="px-2 py-1 rounded bg-slate-950 border border-slate-700">∑XY=${sxy.toFixed(1)}</span>
+        `;
+          document.getElementById("scPearson").textContent =
+            (r >= 0 ? "+" : "") + r.toFixed(3);
+          document.getElementById("scSpearman").textContent =
+            (rho >= 0 ? "+" : "") + rho.toFixed(3);
+          document.getElementById("scEq").textContent =
+            `Ŷ = ${regA.toFixed(2)} ${regB >= 0 ? "+" : "−"} ${Math.abs(regB).toFixed(2)}X`;
+          updatePrediction();
+        } else {
+          document.getElementById("scSumsBar").innerHTML = "";
+          document.getElementById("scPearson").textContent = "—";
+          document.getElementById("scSpearman").textContent = "—";
+          document.getElementById("scEq").textContent =
+            "Click canvas to add ≥2 points";
+        }
+
+        scatterPts.forEach((p) => {
+          ctx.fillStyle = "#22d3ee";
+          ctx.beginPath();
+          ctx.arc(toX(p.x), toY(p.y), 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function updatePrediction() {
+        const x = parseFloat(document.getElementById("predictX").value) || 0;
+        document.getElementById("predictY").textContent = (
+          regA +
+          regB * x
+        ).toFixed(2);
+      }
+
+      document
+        .getElementById("scatterCanvas")
+        .addEventListener("click", (e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const maxX = Math.max(20, ...scatterPts.map((p) => p.x + 2));
+          const maxY = Math.max(20, ...scatterPts.map((p) => p.y + 5));
+          const padL = 38,
+            padR = 20,
+            padT = 20,
+            padB = 28;
+          const x =
+            ((e.clientX - rect.left - padL) / (rect.width - padL - padR)) *
+            maxX;
+          const y =
+            ((rect.height - padB - (e.clientY - rect.top)) /
+              (rect.height - padT - padB)) *
+            maxY;
+          if (x >= 0 && y >= 0) {
+            scatterPts.push({
+              x: Number(x.toFixed(1)),
+              y: Number(y.toFixed(1)),
+            });
+            drawScatter();
+          }
+        });
+
+      // ---------- MODULE 3: COUNTING & BAYES ----------
+      function fact(n) {
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+      }
+      function nCr(n, r) {
+        return r < 0 || r > n
+          ? 0
+          : Math.round(fact(n) / (fact(r) * fact(n - r)));
+      }
+
+      function switchM3Sub(sub) {
+        document
+          .getElementById("m3PanelCount")
+          .classList.toggle("hidden", sub !== "count");
+        document
+          .getElementById("m3PanelBayes")
+          .classList.toggle("hidden", sub !== "bayes");
+        document.getElementById("m3SubA").className =
+          `px-3 py-1.5 rounded-lg text-xs font-bold ${sub === "count" ? "bg-violet-600 text-white" : "text-slate-300"}`;
+        document.getElementById("m3SubB").className =
+          `px-3 py-1.5 rounded-lg text-xs font-bold ${sub === "bayes" ? "bg-violet-600 text-white" : "text-slate-300"}`;
+        if (sub === "bayes") updateBayes();
+      }
+
+      function updatePC() {
+        const n = parseInt(document.getElementById("pcNSlider").value, 10);
+        let r = parseInt(document.getElementById("pcRSlider").value, 10);
+        if (r > n) {
+          r = n;
+          document.getElementById("pcRSlider").value = r;
+        }
+        document.getElementById("pcNVal").textContent = n;
+        document.getElementById("pcRVal").textContent = r;
+        document.getElementById("pcPRes").textContent = Math.round(
+          fact(n) / fact(n - r),
+        ).toLocaleString();
+        document.getElementById("pcCRes").textContent = nCr(
+          n,
+          r,
+        ).toLocaleString();
+        document.getElementById("pcHRes").textContent = nCr(
+          n + r - 1,
+          r,
+        ).toLocaleString();
+      }
+
+      function setWord(w) {
+        document.getElementById("wordInput").value = w;
+        updateWordPerm();
+      }
+      function updateWordPerm() {
+        const w = document
+          .getElementById("wordInput")
+          .value.toUpperCase()
+          .replace(/[^A-Z]/g, "");
+        const counts = {};
+        for (const ch of w) counts[ch] = (counts[ch] || 0) + 1;
+        let den = 1;
+        document.getElementById("wordFreqBadges").innerHTML = Object.entries(
+          counts,
+        )
+          .map(([ch, c]) => {
+            den *= fact(c);
+            return `<span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-xs font-mono text-cyan-300">${ch}:${c}</span>`;
+          })
+          .join("");
+        document.getElementById("wordPermResult").textContent = w.length
+          ? Math.round(fact(w.length) / den).toLocaleString()
+          : "0";
+      }
+
+      function updateBayes() {
+        const p1 =
+          (parseFloat(document.getElementById("b1P").value) || 0) / 100;
+        const p2 =
+          (parseFloat(document.getElementById("b2P").value) || 0) / 100;
+        const p3 =
+          (parseFloat(document.getElementById("b3P").value) || 0) / 100;
+        const d1 =
+          (parseFloat(document.getElementById("b1D").value) || 0) / 100;
+        const d2 =
+          (parseFloat(document.getElementById("b2D").value) || 0) / 100;
+        const d3 =
+          (parseFloat(document.getElementById("b3D").value) || 0) / 100;
+
+        const j1 = p1 * d1,
+          j2 = p2 * d2,
+          j3 = p3 * d3;
+        const pD = j1 + j2 + j3;
+        const post1 = pD > 0 ? j1 / pD : 0,
+          post2 = pD > 0 ? j2 / pD : 0,
+          post3 = pD > 0 ? j3 / pD : 0;
+
+        document.getElementById("bayesResults").innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-cyan-500/30 font-mono text-xs text-center" dir="ltr">
+          Total Probability: <strong>P(D) = ${j1.toFixed(4)} + ${j2.toFixed(4)} + ${j3.toFixed(4)} = <span class="text-cyan-300 text-sm">${pD.toFixed(4)}</span></strong>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center font-mono" dir="ltr">
+          <div class="p-3 rounded-xl bg-indigo-500/15 border border-indigo-500/30">
+            <div class="text-xs text-indigo-300">P(B1 | D)</div>
+            <div class="text-xl font-black mt-1">${post1.toFixed(4)}</div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2"><div class="h-full bg-indigo-400 rounded-full" style="width:${(post1 * 100).toFixed(0)}%"></div></div>
+          </div>
+          <div class="p-3 rounded-xl bg-cyan-500/15 border border-cyan-500/30">
+            <div class="text-xs text-cyan-300">P(B2 | D)</div>
+            <div class="text-xl font-black mt-1">${post2.toFixed(4)}</div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2"><div class="h-full bg-cyan-400 rounded-full" style="width:${(post2 * 100).toFixed(0)}%"></div></div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30">
+            <div class="text-xs text-emerald-300">P(B3 | D)</div>
+            <div class="text-xl font-black mt-1">${post3.toFixed(4)}</div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-2"><div class="h-full bg-emerald-400 rounded-full" style="width:${(post3 * 100).toFixed(0)}%"></div></div>
+          </div>
+        </div>
+      `;
+      }
+
+      // ---------- MODULE 4: CONTINUOUS PDF/CDF EXPLORER ----------
+      const RV_PRESETS = {
+        kx2: {
+          min: 1,
+          max: 3,
+          defA: 1,
+          defB: 2,
+          pdf: (x) => (3 / 26) * x * x,
+          cdf: (x) => (x * x * x - 1) / 26,
+          info: "k = 3/26 ≈ 0.1154 | F(x) = (x³ − 1)/26 | Exam P(X < 2) = 7/26 ≈ 0.2692",
+        },
+        ksqrtx: {
+          min: 0,
+          max: 4,
+          defA: 0,
+          defB: 2,
+          pdf: (x) => (3 / 16) * Math.sqrt(x),
+          cdf: (x) => Math.pow(x, 1.5) / 8,
+          info: "k = 3/16 = 0.1875 | F(x) = x^(3/2)/8 | E(X) = 2.4 | Var(X) = 1.097",
+        },
+        x2div3: {
+          min: -1,
+          max: 2,
+          defA: 0,
+          defB: 1,
+          pdf: (x) => (x * x) / 3,
+          cdf: (x) => (x * x * x + 1) / 9,
+          info: "Verified PDF (∫ = 1) | F(x) = (x³ + 1)/9 | E(X) = 1.25 | Exam P(0 < X ≤ 1) = 1/9 ≈ 0.1111",
+        },
+        exp3: {
+          min: 0,
+          max: 3,
+          defA: 0.5,
+          defB: 1,
+          pdf: (x) => 3 * Math.exp(-3 * x),
+          cdf: (x) => 1 - Math.exp(-3 * x),
+          info: "k = 3 | F(x) = 1 − e^(−3x) | E(X) = 1/3 | Var(X) = 1/9 | P(0.5 < X ≤ 1) ≈ 0.1733",
+        },
+      };
+
+      function loadRVPreset() {
+        const p = RV_PRESETS[document.getElementById("rvPresetSelect").value];
+        const sA = document.getElementById("rvASlider"),
+          sB = document.getElementById("rvBSlider");
+        sA.min = p.min;
+        sA.max = p.max;
+        sA.value = p.defA;
+        sB.min = p.min;
+        sB.max = p.max;
+        sB.value = p.defB;
+        updateRVExplorer();
+      }
+
+      function updateRVExplorer() {
+        const p = RV_PRESETS[document.getElementById("rvPresetSelect").value];
+        let a = parseFloat(document.getElementById("rvASlider").value);
+        let b = parseFloat(document.getElementById("rvBSlider").value);
+        if (a > b) {
+          const tmp = a;
+          a = b;
+          b = tmp;
+        }
+        document.getElementById("rvAVal").textContent = a.toFixed(1);
+        document.getElementById("rvBVal").textContent = b.toFixed(1);
+
+        const prob = Math.max(0, p.cdf(b) - p.cdf(a));
+        document.getElementById("rvStepOutput").innerHTML = `
+        <div class="text-emerald-300 font-bold">${p.info}</div>
+        <div>P(${a.toFixed(1)} &lt; X &lt; ${b.toFixed(1)}) = F(${b.toFixed(1)}) − F(${a.toFixed(1)}) = ${p.cdf(b).toFixed(4)} − ${p.cdf(a).toFixed(4)} = <strong class="text-cyan-300 text-base">${prob.toFixed(4)}</strong></div>
+      `;
+
+        const canvas = document.getElementById("rvExplorerCanvas");
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const padL = 32,
+          padR = 16,
+          padT = 18,
+          padB = 28;
+        const plotW = w - padL - padR,
+          plotH = h - padT - padB;
+        const steps = 120;
+        let maxY = 0;
+        for (let i = 0; i <= steps; i++) {
+          const x = p.min + (i / steps) * (p.max - p.min);
+          maxY = Math.max(maxY, p.pdf(x));
+        }
+        const toX = (x) => padL + ((x - p.min) / (p.max - p.min)) * plotW;
+        const toY = (y) => padT + plotH - (y / (maxY * 1.1 || 1)) * plotH;
+
+        // Shade [a, b]
+        ctx.beginPath();
+        ctx.moveTo(toX(a), toY(0));
+        for (let i = 0; i <= 80; i++) {
+          const x = a + (i / 80) * (b - a);
+          ctx.lineTo(toX(x), toY(p.pdf(x)));
+        }
+        ctx.lineTo(toX(b), toY(0));
+        ctx.closePath();
+        ctx.fillStyle = "rgba(16, 185, 129, 0.4)";
+        ctx.fill();
+
+        // Curve
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = p.min + (i / steps) * (p.max - p.min);
+          if (i === 0) ctx.moveTo(toX(x), toY(p.pdf(x)));
+          else ctx.lineTo(toX(x), toY(p.pdf(x)));
+        }
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.strokeStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(padL, toY(0));
+        ctx.lineTo(w - padR, toY(0));
+        ctx.stroke();
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10px JetBrains Mono";
+        ctx.textAlign = "center";
+        ctx.fillText(p.min, toX(p.min), h - 8);
+        ctx.fillText(p.max, toX(p.max), h - 8);
+        ctx.fillStyle = "#22d3ee";
+        ctx.fillText(`a=${a.toFixed(1)}`, toX(a), h - 8);
+        ctx.fillStyle = "#34d399";
+        ctx.fillText(`b=${b.toFixed(1)}`, toX(b), h - 8);
+      }
+
+      // ---------- MODULE 5: DISTRIBUTIONS LAB ----------
+      let activeDistLab = "normal";
+      function switchDistLab(mode) {
+        activeDistLab = mode;
+        ["normal", "binom", "pois", "geoexp"].forEach((m) => {
+          document
+            .getElementById("dlPanel" + m.charAt(0).toUpperCase() + m.slice(1))
+            .classList.toggle("hidden", m !== mode);
+          document.getElementById(
+            "dlBtn" + m.charAt(0).toUpperCase() + m.slice(1),
+          ).className =
+            `px-3 py-1.5 rounded-lg text-xs font-bold ${m === mode ? "bg-cyan-600 text-white" : "text-slate-300"}`;
+        });
+        if (mode === "normal") updateDistNormal();
+        if (mode === "binom") updateDistBinom();
+        if (mode === "pois") updateDistPois();
+        if (mode === "geoexp") updateGeoExp();
+      }
+
+      function erf(x) {
+        const s = x >= 0 ? 1 : -1;
+        x = Math.abs(x);
+        const t = 1 / (1 + 0.3275911 * x);
+        const y =
+          1 -
+          ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t -
+            0.284496736) *
+            t +
+            0.254829592) *
+            t *
+            Math.exp(-x * x);
+        return s * y;
+      }
+      function normCDF(z) {
+        return 0.5 * (1 + erf(z / Math.SQRT2));
+      }
+
+      function updateDistNormal() {
+        const mu = parseFloat(document.getElementById("nMu").value) || 0;
+        const vr = Math.max(
+          0.1,
+          parseFloat(document.getElementById("nVar").value) || 1,
+        );
+        const sig = Math.sqrt(vr);
+        let a = parseFloat(document.getElementById("nA").value) || 0;
+        let b = parseFloat(document.getElementById("nB").value) || 0;
+        if (a > b) {
+          const t = a;
+          a = b;
+          b = t;
+        }
+
+        document.getElementById("nMuV").textContent = mu;
+        document.getElementById("nVarV").textContent =
+          `${vr} (σ=${sig.toFixed(2)})`;
+        document.getElementById("nAV").textContent = a;
+        document.getElementById("nBV").textContent = b;
+
+        const z1 = (a - mu) / sig,
+          z2 = (b - mu) / sig;
+        const prob = normCDF(z2) - normCDF(z1);
+        document.getElementById("distNormalOut").innerHTML =
+          `Z₁ = (${a}−${mu})/${sig.toFixed(2)} = <strong>${z1.toFixed(2)}</strong> &nbsp;|&nbsp; Z₂ = (${b}−${mu})/${sig.toFixed(2)} = <strong>${z2.toFixed(2)}</strong> &nbsp;⇒&nbsp; P(${a} ≤ X ≤ ${b}) = <strong class="text-white text-base">${prob.toFixed(4)}</strong>`;
+
+        const canvas = document.getElementById("distNormalCanvas");
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const minX = mu - 4 * sig,
+          maxX = mu + 4 * sig;
+        const padL = 20,
+          padR = 20,
+          padT = 18,
+          padB = 28;
+        const plotW = w - padL - padR,
+          plotH = h - padT - padB;
+        const pdf = (x) => Math.exp(-0.5 * Math.pow((x - mu) / sig, 2));
+        const toX = (x) => padL + ((x - minX) / (maxX - minX)) * plotW;
+        const toY = (y) => padT + plotH - y * plotH * 0.9;
+
+        const ca = Math.max(a, minX),
+          cb = Math.min(b, maxX);
+        ctx.beginPath();
+        ctx.moveTo(toX(ca), toY(0));
+        for (let i = 0; i <= 100; i++) {
+          const x = ca + (i / 100) * (cb - ca);
+          ctx.lineTo(toX(x), toY(pdf(x)));
+        }
+        ctx.lineTo(toX(cb), toY(0));
+        ctx.closePath();
+        ctx.fillStyle = "rgba(34, 211, 238, 0.45)";
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const x = minX + (i / 160) * (maxX - minX);
+          if (i === 0) ctx.moveTo(toX(x), toY(pdf(x)));
+          else ctx.lineTo(toX(x), toY(pdf(x)));
+        }
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10px JetBrains Mono";
+        ctx.textAlign = "center";
+        [-2, -1, 0, 1, 2].forEach((k) =>
+          ctx.fillText((mu + k * sig).toFixed(1), toX(mu + k * sig), h - 8),
+        );
+      }
+
+      function updateDistBinom() {
+        const n = parseInt(document.getElementById("bN").value, 10);
+        const p = parseFloat(document.getElementById("bP").value);
+        let x = parseInt(document.getElementById("bX").value, 10);
+        document.getElementById("bX").max = n;
+        if (x > n) {
+          x = n;
+          document.getElementById("bX").value = x;
+        }
+        document.getElementById("bNV").textContent = n;
+        document.getElementById("bPV").textContent = p.toFixed(2);
+        document.getElementById("bXV").textContent = x;
+
+        const probs = [];
+        let pLess = 0;
+        for (let k = 0; k <= n; k++) {
+          const pr = nCr(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+          probs.push(pr);
+          if (k <= x) pLess += pr;
+        }
+        const pEq = probs[x],
+          pGe = 1 - pLess + pEq;
+        document.getElementById("distBinomOut").innerHTML = `
+        <span class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300">P(X=${x})=${pEq.toFixed(4)}</span>
+        <span class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300">P(X≤${x})=${pLess.toFixed(4)}</span>
+        <span class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">P(X≥${x})=${pGe.toFixed(4)}</span>
+        <span class="px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300">μ=${(n * p).toFixed(2)}, σ²=${(n * p * (1 - p)).toFixed(2)}</span>
+      `;
+        drawBarDist("distBinomCanvas", probs, x, "#6366f1");
+      }
+
+      function updateDistPois() {
+        const lam = parseFloat(document.getElementById("pLam").value);
+        const x = parseInt(document.getElementById("pX").value, 10);
+        document.getElementById("pLamV").textContent = lam.toFixed(1);
+        document.getElementById("pXV").textContent = x;
+        const maxX = Math.max(15, Math.ceil(lam + 3 * Math.sqrt(lam)));
+        const probs = [];
+        for (let k = 0; k <= maxX; k++)
+          probs.push((Math.exp(-lam) * Math.pow(lam, k)) / fact(k));
+        document.getElementById("distPoisOut").innerHTML = `
+        <span class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300">P(X=${x}) = ${(probs[x] || 0).toFixed(4)}</span>
+        <span class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">μ = σ² = λ = ${lam.toFixed(1)}</span>
+      `;
+        drawBarDist("distPoisCanvas", probs, x, "#10b981");
+      }
+
+      function drawBarDist(canvasId, probs, highlight, color) {
+        const canvas = document.getElementById(canvasId);
+        const { ctx, w, h } = setupCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const padL = 20,
+          padR = 12,
+          padT = 16,
+          padB = 24;
+        const plotW = w - padL - padR,
+          plotH = h - padT - padB;
+        const maxP = Math.max(...probs, 0.05),
+          bw = plotW / probs.length;
+        probs.forEach((pr, k) => {
+          const bh = (pr / maxP) * plotH,
+            x = padL + k * bw,
+            y = padT + plotH - bh;
+          ctx.fillStyle = k === highlight ? "#f59e0b" : color;
+          ctx.beginPath();
+          ctx.roundRect(x + 2, y, Math.max(bw - 4, 3), bh, [4, 4, 0, 0]);
+          ctx.fill();
+          if (probs.length <= 16 || k % 2 === 0) {
+            ctx.fillStyle = "#94a3b8";
+            ctx.font = "10px JetBrains Mono";
+            ctx.textAlign = "center";
+            ctx.fillText(k, x + bw / 2, h - 6);
+          }
+        });
+      }
+
+      function updateGeoExp() {
+        const p = parseFloat(document.getElementById("gP").value);
+        const x = parseInt(document.getElementById("gX").value, 10);
+        document.getElementById("gPV").textContent = p.toFixed(2);
+        document.getElementById("gXV").textContent = x;
+        const pEq = p * Math.pow(1 - p, x - 1);
+        const cdf = 1 - Math.pow(1 - p, x);
+        document.getElementById("geoOut").innerHTML = `
+        <div>P(X = ${x}) = ${p.toFixed(2)}(${(1 - p).toFixed(2)})^${x - 1} = <strong class="text-amber-300">${pEq.toFixed(4)}</strong></div>
+        <div>CDF F(${x}) = 1 − (1−p)^${x} = <strong class="text-cyan-300">${cdf.toFixed(4)}</strong></div>
+        <div>Mean = 1/p = ${(1 / p).toFixed(2)} | Var = (1−p)/p² = ${((1 - p) / (p * p)).toFixed(2)}</div>
+      `;
+
+        const lam = parseFloat(document.getElementById("eLam").value);
+        document.getElementById("eLamV").textContent = lam.toFixed(1);
+        const pT = Math.exp(-lam * 1);
+        document.getElementById("expOut").innerHTML = `
+        <div>PDF: f(x) = ${lam}e^(−${lam}x) | CDF: F(x) = 1 − e^(−${lam}x)</div>
+        <div>Mean = 1/${lam} = ${(1 / lam).toFixed(3)} | Var = 1/${lam}² = ${(1 / (lam * lam)).toFixed(3)}</div>
+        <div class="text-emerald-300">Memoryless: P(X>3 | X>2) = P(X>1) = e^(−${lam}) = ${pT.toFixed(4)} ✓</div>
+      `;
+      }
+
+      // ---------- MODULE 6: 9 ENGLISH EXAM PROOFS VAULT ----------
+      const PROOFS = [
+        {
+          title: "1) Prove that ∑(xᵢ − x̄) = 0",
+          hint: "وزّع علامة الجمع ∑، ومجموع الثابت x̄ عدد n مرات يساوي n·x̄.",
+          steps:
+            "∑(xᵢ − x̄) = ∑xᵢ − ∑x̄\nSince x̄ = (∑xᵢ)/n ⇒ ∑xᵢ = n·x̄, and ∑x̄ = n·x̄:\n= n·x̄ − n·x̄ = 0.  (Q.E.D.)",
+        },
+        {
+          title: "2) Variance Shift Invariance: Yᵢ = Xᵢ − a ⇒ S_Y² = S_X²",
+          hint: "أثبت أولاً أن Ȳ = X̄ − a، ثم اطرحهم فتختفي الـ a.",
+          steps:
+            "Ȳ = (1/n)∑(Xᵢ − a) = (1/n)∑Xᵢ − a = X̄ − a\nTherefore: Yᵢ − Ȳ = (Xᵢ − a) − (X̄ − a) = Xᵢ − X̄\nHence: S_Y² = [1/(n−1)]∑(Yᵢ − Ȳ)² = [1/(n−1)]∑(Xᵢ − X̄)² = S_X².  (Q.E.D.)",
+        },
+        {
+          title:
+            "3) If A and B are independent, then Ā and B̄ (and A, B̄) are independent",
+          hint: "استخدم قانون دي مورجان P(Ā∩B̄) = 1 − P(A∪B) ثم خد عامل مشترك.",
+          steps:
+            "Given P(A∩B) = P(A)P(B). By De Morgan’s Law:\nP(Ā∩B̄) = 1 − P(A∪B) = 1 − [P(A) + P(B) − P(A)P(B)]\n= (1 − P(A)) − P(B)(1 − P(A)) = (1 − P(A))(1 − P(B)) = P(Ā)P(B̄).\n(Also for A, B̄: P(A∩B̄) = P(A) − P(A∩B) = P(A)(1 − P(B)) = P(A)P(B̄).)",
+        },
+        {
+          title: "4) State and Prove Total Probability Rule & Bayes’ Theorem",
+          hint: "قسّم الحدث H على التجزئة A₁..Aₖ ثم عوض في قانون الاحتمال الشرطي.",
+          steps:
+            "Let A₁, ..., Aₖ partition S (mutually exclusive & ∪Aᵢ = S).\nH = H∩S = (H∩A₁) ∪ ... ∪ (H∩Aₖ) (disjoint)\n⇒ P(H) = ∑ P(H∩Aᵢ) = ∑ P(Aᵢ)P(H|Aᵢ)   [Total Probability Rule]\nBy conditional probability:\nP(Aⱼ|H) = P(Aⱼ∩H)/P(H) = [P(Aⱼ)P(H|Aⱼ)] / [∑ P(Aᵢ)P(H|Aᵢ)]   [Bayes’ Theorem]",
+        },
+        {
+          title: "5) Prove that Var(X) = E(X²) − [E(X)]²",
+          hint: "فك التربيع (X − μ)² ووزع التوقع E مع تذكر أن μ ثابت.",
+          steps:
+            "Var(X) = E[(X − μ)²] = E[X² − 2μX + μ²]\n= E(X²) − 2μE(X) + μ²\nSince E(X) = μ:\n= E(X²) − 2μ² + μ² = E(X²) − μ² = E(X²) − [E(X)]².  (Q.E.D.)",
+        },
+        {
+          title: "6) Deduce Mean & Variance of Binomial(n,p) via MGF",
+          hint: "اكتب M_X(t) = (q + pe^t)^n ثم اشتقها مرة لـ E(X) ومرتين لـ E(X²).",
+          steps:
+            "M_X(t) = ∑ e^(tx) C(n,x) p^x q^(n−x) = (q + pe^t)^n\nM′_X(t) = n·p·e^t (q + pe^t)^(n−1) ⇒ E(X) = M′_X(0) = np\nM″_X(t) = np[e^t(q+pe^t)^(n−1) + (n−1)p·e^(2t)(q+pe^t)^(n−2)]\nE(X²) = M″_X(0) = np + n(n−1)p²\nVar(X) = np + n²p² − np² − n²p² = np(1−p) = npq.",
+        },
+        {
+          title: "7) Deduce Mean & Variance of Normal(μ,σ²) via MGF",
+          hint: "اشتق M_X(t) = e^(μt + ½σ²t²) مرتين وعوّض بـ t = 0.",
+          steps:
+            "M_X(t) = exp(μt + ½σ²t²)\nM′_X(t) = (μ + σ²t)·M_X(t) ⇒ E(X) = M′_X(0) = μ\nM″_X(t) = [σ² + (μ + σ²t)²]·M_X(t) ⇒ E(X²) = M″_X(0) = σ² + μ²\nVar(X) = E(X²) − μ² = (σ² + μ²) − μ² = σ².",
+        },
+        {
+          title:
+            "8) State and Prove Memoryless Property of Exponential Distribution",
+          hint: "استخدم P(X > x) = e^(−λx) وقانون الاحتمال الشرطي.",
+          steps:
+            "Statement: For X ~ Exp(λ) and s, t > 0: P(X > s+t | X > s) = P(X > t).\nProof: Since F(x) = 1 − e^(−λx), we have P(X > x) = e^(−λx).\nP(X > s+t | X > s) = P(X > s+t ∩ X > s) / P(X > s)\n= P(X > s+t) / P(X > s) = e^(−λ(s+t)) / e^(−λs) = e^(−λt) = P(X > t).",
+        },
+        {
+          title:
+            "9) Uniform Distribution f(x) = 1/θ on (0, θ): Find E(X), V(X), F(x)",
+          hint: "كامل x/θ للمتوسط، و x²/θ للعزم الثاني، و 1/θ من 0 لـ x للـ CDF.",
+          steps:
+            "E(X) = ∫₀^θ (x/θ) dx = [x²/(2θ)]₀^θ = θ/2\nE(X²) = ∫₀^θ (x²/θ) dx = [x³/(3θ)]₀^θ = θ²/3\nV(X) = θ²/3 − (θ/2)² = θ²/3 − θ²/4 = θ²/12\nCDF: F(x) = ∫₀^x (1/θ) dt = x/θ  for 0 < x < θ (0 if x≤0, 1 if x≥θ).",
+        },
+      ];
+
+      function renderProofs() {
+        document.getElementById("proofsContainer").innerHTML = PROOFS.map(
+          (pr, i) => `
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm sm:text-base text-indigo-600 dark:text-cyan-300 en-text">${pr.title}</h3>
+            <button type="button" onclick="document.getElementById('proof-${i}').classList.toggle('hidden')"
+              class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">إظهار / إخفاء الإثبات (اختبر حفظك)</button>
+          </div>
+          <div class="text-xs text-amber-600 dark:text-amber-300 bg-amber-500/10 px-3 py-1.5 rounded-lg">💡 فكرة الحل: ${pr.hint}</div>
+          <pre id="proof-${i}" class="hidden p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed" dir="ltr">${pr.steps}</pre>
+        </div>
+      `,
+        ).join("");
+      }
+
+      // ---------- SECTION 7: 30 AUTHENTIC ENGLISH EXAM QUESTIONS & MOCK SIMULATOR ----------
+      const QUESTIONS = [
+        // 14 True / False
+        {
+          id: 1,
+          type: "tf",
+          cat: "rv",
+          q: "The cumulative distribution function CDF satisfies F_X(∞) = 0.",
+          opts: ["True", "False"],
+          ans: 1,
+          exp: "False — الصحيح أن F_X(∞) = 1 بينما F_X(−∞) = 0.",
+        },
+        {
+          id: 2,
+          type: "tf",
+          cat: "dist",
+          q: "The moment generating function MGF satisfies M_X(0) = 0.",
+          opts: ["True", "False"],
+          ans: 1,
+          exp: "False — دائماً M_X(0) = E[e^(0·X)] = E[1] = 1.",
+        },
+        {
+          id: 3,
+          type: "tf",
+          cat: "desc",
+          q: "Mean absolute deviation (MD) is given by MD = ∑|xᵢ − x̄| / (n − 1).",
+          opts: ["True", "False"],
+          ans: 1,
+          exp: "False — المقام في الـ MD هو n وليس n − 1.",
+        },
+        {
+          id: 4,
+          type: "tf",
+          cat: "dist",
+          q: "When MGF of X is given by M_X(t) = e^(50t + 100t), then X ~ N(50, 100).",
+          opts: ["True", "False"],
+          ans: 1,
+          exp: "False — صيغة الطبيعي هي e^(μt + ½σ²t²)، يعني يجب أن تكون e^(50t + 50t²).",
+        },
+        {
+          id: 5,
+          type: "tf",
+          cat: "prob",
+          q: "If A and B are independent events, then Ā and B̄ are also independent.",
+          opts: ["True", "False"],
+          ans: 0,
+          exp: "True — خاصية أساسية ومثبتة بقانون دي مورجان.",
+        },
+        {
+          id: 6,
+          type: "tf",
+          cat: "dist",
+          q: "If X ~ Exp(λ), then the cumulative distribution function CDF is F(x) = 1 − e^(−λ).",
+          opts: ["True", "False"],
+          ans: 1,
+          exp: "False — فخ الامتحان! ناقص المتغير x في الأس، الصحيح F(x) = 1 − e^(−λx).",
+        },
+        {
+          id: 7,
+          type: "tf",
+          cat: "desc",
+          q: "The sum of the deviations from the mean for the set of numbers 4, 9, and 5 equals zero.",
+          opts: ["True", "False"],
+          ans: 0,
+          exp: "True — دائماً مجموع الانحرافات عن المتوسط يساوي صفر: (4−6)+(9−6)+(5−6) = 0.",
+        },
+        {
+          id: 8,
+          type: "tf",
+          cat: "prob",
+          q: "Mutually exclusive events with positive probability cannot be independent.",
+          opts: ["True", "False"],
+          ans: 0,
+          exp: "True — لأن المتنافية P(A∩B)=0 بينما المستقلة P(A)P(B) > 0.",
+        },
+        {
+          id: 9,
+          type: "tf",
+          cat: "prob",
+          q: 'If there are "m" ways of doing one thing and "n" ways of doing another, there are m + n ways of doing both.',
+          opts: ["True", "False"],
+          ans: 1,
+          exp: "False — مبدأ الضرب: عدد الطرق لعمل الاثنين معاً هو m × n.",
+        },
+        {
+          id: 10,
+          type: "tf",
+          cat: "dist",
+          q: "If X ~ Geo(p), then F(x) = P(X ≤ x) = 1 − (1 − p)^x.",
+          opts: ["True", "False"],
+          ans: 0,
+          exp: "True — هذا هو قانون الـ CDF الصحيح للتوزيع الهندسي.",
+        },
+        {
+          id: 11,
+          type: "tf",
+          cat: "desc",
+          q: "Data points are clustered more closely around a straight line for r = −0.80 than for r = +0.05.",
+          opts: ["True", "False"],
+          ans: 0,
+          exp: "True — القوة تقاس بالقيمة المطلقة |r| و 0.80 أكبر بكثير من 0.05.",
+        },
+        {
+          id: 12,
+          type: "tf",
+          cat: "prob",
+          q: "A coin is tossed four times. The probability is 1/4 (0.25) that all four tosses result in heads.",
+          opts: ["True", "False"],
+          ans: 1,
+          exp: "False — الاحتمال الصحيح هو (1/2)⁴ = 1/16 = 0.0625.",
+        },
+        {
+          id: 13,
+          type: "tf",
+          cat: "desc",
+          q: "A dataset has mean 10 and variance 16. Adding 10 to each observation makes the new variance 26.",
+          opts: ["True", "False"],
+          ans: 1,
+          exp: "False — إضافة ثابت لكل القيم لا يغير التباين (يبقى 16 كما هو).",
+        },
+        {
+          id: 14,
+          type: "tf",
+          cat: "desc",
+          q: "The standard deviation is the positive square root of the variance.",
+          opts: ["True", "False"],
+          ans: 0,
+          exp: "True — تعريف الانحراف المعياري SD = +√Variance.",
+        },
+
+        // 16 MCQ
+        {
+          id: 15,
+          type: "mcq",
+          cat: "desc",
+          q: "A characteristic of a population is called the:",
+          opts: ["A. Parameter", "B. Mean", "C. Mode", "D. Standard deviation"],
+          ans: 0,
+          exp: "A — القاعدة الذهبية: Population → Parameter (P–P).",
+        },
+        {
+          id: 16,
+          type: "mcq",
+          cat: "desc",
+          q: "If n₁, n₂ and x̄₁, x̄₂ are sizes and means of two samples, the combined mean is:",
+          opts: [
+            "A. (x̄₁ + x̄₂)/2",
+            "B. (n₁x̄₁ + n₂x̄₂)/2",
+            "C. (n₁x̄₁ + n₂x̄₂)/(n₁ + n₂)",
+            "D. (x̄₁ + x̄₂)/(n₁ + n₂)",
+          ],
+          ans: 2,
+          exp: "C — قانون المتوسط المجمّع يضرب كل متوسط في حجمه ويقسم على مجموع الأحجام.",
+        },
+        {
+          id: 17,
+          type: "mcq",
+          cat: "desc",
+          q: "Three classes have means 79, 74, and 82 with 32, 25, and 17 students respectively. The combined mean is:",
+          opts: ["A. 78", "B. 3.17", "C. 78.33", "D. 79"],
+          ans: 0,
+          exp: "A — (32×79 + 25×74 + 17×82) / (32+25+17) = 5772 / 74 = 78.",
+        },
+        {
+          id: 18,
+          type: "mcq",
+          cat: "prob",
+          q: "If P(A)=0.5, P(B)=0.75, and P(A∩B)=0.4, which statement is true?",
+          opts: [
+            "A. P(A|B) = P(B)",
+            "B. P(A|B) < P(A∩B)",
+            "C. P(A|B) < P(B|A)",
+            "D. P(A|B) = P(B|A)",
+          ],
+          ans: 2,
+          exp: "C — P(A|B) = 0.4/0.75 = 0.533 أقل من P(B|A) = 0.4/0.5 = 0.8.",
+        },
+        {
+          id: 19,
+          type: "mcq",
+          cat: "rv",
+          q: "The continuous RV X has pdf f(x) = kx² for 1 < x < 3. What is the value of k?",
+          opts: ["A. 0.006", "B. 0.115", "C. 0.202", "D. 0.269"],
+          ans: 1,
+          exp: "B — ∫₁³ kx²dx = k(27−1)/3 = 1 ⇒ k = 3/26 ≈ 0.115.",
+        },
+        {
+          id: 20,
+          type: "mcq",
+          cat: "rv",
+          q: "For the same pdf f(x) = (3/26)x² on 1 < x < 3, determine P(X < 2):",
+          opts: ["A. 0.006", "B. 0.029", "C. 0.202", "D. 0.269"],
+          ans: 3,
+          exp: "D — ∫₁² (3/26)x²dx = (8−1)/26 = 7/26 ≈ 0.269.",
+        },
+        {
+          id: 21,
+          type: "mcq",
+          cat: "desc",
+          q: "The value that occurs most often in a set of data is called the:",
+          opts: ["A. Parameter", "B. Mean", "C. Mode", "D. Standard deviation"],
+          ans: 2,
+          exp: "C — المنوال (Mode) هو الأكثر تكراراً.",
+        },
+        {
+          id: 22,
+          type: "mcq",
+          cat: "desc",
+          q: "Which of the following measures of dispersion are based on deviations from the mean?",
+          opts: [
+            "A. Variance",
+            "B. Standard deviation",
+            "C. Mean Absolute Deviation",
+            "D. All of the above",
+          ],
+          ans: 3,
+          exp: "D — جميعهم يعتمدون على (xᵢ − x̄).",
+        },
+        {
+          id: 23,
+          type: "mcq",
+          cat: "rv",
+          q: "Which of the following are continuous random variables?",
+          opts: ["A. Height", "B. Weight", "C. Time", "D. All of the above"],
+          ans: 3,
+          exp: "D — الطول والوزن والزمن كلها متغيرات مستمرة.",
+        },
+        {
+          id: 24,
+          type: "mcq",
+          cat: "desc",
+          q: "For the exam table (5–15:8, 15–25:16, 25–35:10, 35–45:42, 45–55:24, 55–65:12), the median is:",
+          opts: ["A. 40.2", "B. 42.3", "C. 48.6", "D. 32.7"],
+          ans: 0,
+          exp: "A — N/2 = 56 ⇒ Median = 35 + ((56−34)/42)×10 = 40.24 ≈ 40.2.",
+        },
+        {
+          id: 25,
+          type: "mcq",
+          cat: "dist",
+          q: "Consider f(x) = C(26,x)(1/2)^x(1/2)^(26−x), x=0..26. Then the mean E(X) is:",
+          opts: ["A. 13", "B. 14", "C. 26", "D. 51"],
+          ans: 0,
+          exp: "A — توزيع ذي الحدين: E(X) = np = 26 × (1/2) = 13.",
+        },
+        {
+          id: 26,
+          type: "mcq",
+          cat: "dist",
+          q: "Let M_X(t) = e^(5t + 2t²) and Y = (X − 5)/2, then M_Y(t) is:",
+          opts: ["A. e^(5t+2t²)", "B. e^(½ t²)", "C. e^(5t)", "D. e^(t²)"],
+          ans: 1,
+          exp: "B — M_Y(t) = e^(−2.5t) · M_X(t/2) = e^(−2.5t + 2.5t + 0.5t²) = e^(½ t²).",
+        },
+        {
+          id: 27,
+          type: "mcq",
+          cat: "prob",
+          q: "The number of combinations of n things taken r at a time is:",
+          opts: [
+            "A. n!/r!",
+            "B. n!/(n−r)!",
+            "C. n!/[r!(n−r)!]",
+            "D. n!/(r−1)!",
+          ],
+          ans: 2,
+          exp: "C — قانون التوافيق nCr.",
+        },
+        {
+          id: 28,
+          type: "mcq",
+          cat: "dist",
+          q: "On average, 3 traffic accidents occur per month (Poisson). Probability of exactly 5 accidents is:",
+          opts: ["A. 0.1008", "B. 0.2240", "C. 0.0498", "D. 0.1680"],
+          ans: 0,
+          exp: "A — P(X=5) = (e⁻³ · 3⁵) / 5! = 243·e⁻³ / 120 ≈ 0.1008.",
+        },
+        {
+          id: 29,
+          type: "mcq",
+          cat: "dist",
+          q: "Let X ~ N(8, 25). Given P(Z≤0.6)=0.7257 and P(Z≤0.4)=0.6554, find P(6 ≤ X ≤ 11):",
+          opts: ["A. 0.0703", "B. 0.3811", "C. 0.6554", "D. 0.7257"],
+          ans: 1,
+          exp: "B — σ = √25 = 5 ⇒ P(−0.4 ≤ Z ≤ 0.6) = 0.7257 − (1 − 0.6554) = 0.3811.",
+        },
+        {
+          id: 30,
+          type: "mcq",
+          cat: "prob",
+          q: "Let E₁, E₂ be independent with P(E₁)=0.3, P(E₁∪E₂)=0.4, P(E₂)=x. Then x equals:",
+          opts: ["A. 0.10", "B. 1/7 (0.143)", "C. 0.25", "D. 0.70"],
+          ans: 1,
+          exp: "B — 0.4 = 0.3 + x − 0.3x ⇒ 0.1 = 0.7x ⇒ x = 1/7 ≈ 0.143.",
+        },
+      ];
+
+      let quizMode = "practice"; // 'practice' | 'mock'
+      let quizFilter = "all";
+      let mockSubmitted = false;
+      let mockTimerInt = null;
+      let mockSeconds = 1200;
+      const userAnswers = {};
+
+      function setQuizMode(mode) {
+        quizMode = mode;
+        mockSubmitted = false;
+        clearInterval(mockTimerInt);
+        for (const k in userAnswers) delete userAnswers[k];
+        document.getElementById("mockSummaryBanner").classList.add("hidden");
+        document.getElementById("modePracticeBtn").className =
+          `px-4 py-2 rounded-xl text-xs font-extrabold transition ${mode === "practice" ? "bg-indigo-600 text-white shadow" : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"}`;
+        document.getElementById("modeMockBtn").className =
+          `px-4 py-2 rounded-xl text-xs font-extrabold transition ${mode === "mock" ? "bg-rose-600 text-white shadow" : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"}`;
+        document
+          .getElementById("submitMockBtn")
+          .classList.toggle("hidden", mode !== "mock");
+        document
+          .getElementById("timerBox")
+          .classList.toggle("hidden", mode !== "mock");
+        document
+          .getElementById("accBox")
+          .classList.toggle("hidden", mode === "mock");
+
+        if (mode === "mock") {
+          quizFilter = "all";
+          mockSeconds = 1200;
+          updateTimerUI();
+          mockTimerInt = setInterval(() => {
+            mockSeconds--;
+            updateTimerUI();
+            if (mockSeconds <= 0) submitMockExam();
+          }, 1000);
+        }
+        renderQuiz();
+      }
+
+      function updateTimerUI() {
+        const m = String(Math.floor(mockSeconds / 60)).padStart(2, "0");
+        const s = String(mockSeconds % 60).padStart(2, "0");
+        document.getElementById("mockTimer").textContent = `${m}:${s}`;
+      }
+
+      function submitMockExam() {
+        clearInterval(mockTimerInt);
+        mockSubmitted = true;
+        let correct = 0;
+        QUESTIONS.forEach((q) => {
+          if (userAnswers[q.id] === q.ans) correct++;
+        });
+        const pct = Math.round((correct / QUESTIONS.length) * 100);
+        const banner = document.getElementById("mockSummaryBanner");
+        banner.classList.remove("hidden");
+        banner.innerHTML = `🎓 نتيجة الامتحان التجريبي: <span class="font-mono text-lg text-emerald-400">${correct} / ${QUESTIONS.length} (${pct}%)</span> — راجع الإجابات والشرح بالأسفل.`;
+        renderQuiz();
+      }
+
+      function filterQuiz(cat) {
+        quizFilter = cat;
+        document.querySelectorAll(".q-filter").forEach((b) => {
+          const active = b.dataset.cat === cat;
+          b.className = `q-filter px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? "bg-indigo-600 text-white" : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"}`;
+        });
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        const list = QUESTIONS.filter((q) => {
+          if (quizFilter === "all") return true;
+          if (quizFilter === "tf" || quizFilter === "mcq")
+            return q.type === quizFilter;
+          return q.cat === quizFilter;
+        });
+        const showFeedback = (qId) =>
+          (quizMode === "practice" && userAnswers[qId] !== undefined) ||
+          (quizMode === "mock" && mockSubmitted);
+
+        document.getElementById("quizContainer").innerHTML = list
+          .map((q, idx) => {
+            const chosen = userAnswers[q.id];
+            const fb = showFeedback(q.id);
+            return `
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-700/80 shadow-sm space-y-3">
+            <div class="flex items-start gap-2.5" dir="ltr">
+              <span class="w-7 h-7 shrink-0 rounded-lg bg-indigo-500/15 text-indigo-500 font-mono font-bold text-xs flex items-center justify-center">${idx + 1}</span>
+              <h4 class="font-bold text-sm sm:text-base en-text leading-relaxed text-left">${q.q}</h4>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" dir="ltr">
+              ${q.opts
+                .map((opt, oi) => {
+                  let cls =
+                    "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700 hover:border-indigo-400";
+                  if (fb) {
+                    if (oi === q.ans)
+                      cls =
+                        "bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold";
+                    else if (oi === chosen)
+                      cls =
+                        "bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-300";
+                    else
+                      cls = "opacity-55 border-slate-200 dark:border-slate-800";
+                  } else if (oi === chosen) {
+                    cls =
+                      "bg-indigo-600/20 border-indigo-500 text-indigo-600 dark:text-indigo-300 font-bold";
+                  }
+                  return `<button type="button" ${fb ? "disabled" : ""} onclick="answerQ(${q.id}, ${oi})"
+                  class="text-left px-4 py-2.5 rounded-xl border text-xs sm:text-sm en-text transition ${cls}">${opt}</button>`;
+                })
+                .join("")}
+            </div>
+            ${fb ? `<div class="p-3 rounded-xl text-xs sm:text-sm ${chosen === q.ans ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300" : "bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300"}"><strong>${chosen === q.ans ? "✓ Correct!" : "✗ Incorrect."}</strong> ${q.exp}</div>` : ""}
+          </div>
+        `;
+          })
+          .join("");
+        updateQuizStats();
+      }
+
+      function answerQ(qId, oi) {
+        if (quizMode === "practice" && userAnswers[qId] !== undefined) return;
+        if (quizMode === "mock" && mockSubmitted) return;
+        userAnswers[qId] = oi;
+        renderQuiz();
+      }
+
+      function updateQuizStats() {
+        const ids = Object.keys(userAnswers).map(Number);
+        let correct = 0;
+        ids.forEach((id) => {
+          const q = QUESTIONS.find((x) => x.id === id);
+          if (q && userAnswers[id] === q.ans) correct++;
+        });
+        document.getElementById("quizScore").textContent =
+          `${correct} / ${ids.length}`;
+        document.getElementById("quizAccuracy").textContent = ids.length
+          ? `${Math.round((correct / ids.length) * 100)}%`
+          : "0%";
+      }
+
+      function resetQuiz() {
+        setQuizMode(quizMode);
+      }
+
+      // ---------- INIT ----------
+      window.addEventListener("load", () => {
+        renderNav();
+        loadGroupedPreset("exam");
+        loadScatterPreset("examReg");
+        updatePC();
+        updateWordPerm();
+        loadRVPreset();
+        updateGeoExp();
+        renderProofs();
+        renderQuiz();
+      });
+      window.addEventListener("resize", redrawActiveCanvas);
+    </script>
+  </body>
+</html>
